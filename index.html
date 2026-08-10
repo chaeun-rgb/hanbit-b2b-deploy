@@ -438,7 +438,7 @@ function LeadCaptureModal({ config, onClose }) {
     setSubmitting(true);
     PromoAnalytics.trackSubmit(config.slotId, config.resourceName);
     // API로 리드 데이터 전송
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyIRtq5ziw-u3Lgy_lTi0i3l12pgjSYn5le2-TueYxwPgXs8u6QpUQbpifnFVh43hbF/exec';
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbzwRNUBv7oYmrLZcixWHDuWcDJBMHc8Vve7_XsmxH8si_2jBz5qluOiw2Xc2HPn3sGDEA/exec';
     const params = new URLSearchParams({
       type: '자료다운로드',
       timestamp: new Date().toISOString(),
@@ -554,7 +554,7 @@ function HanbitB2BPage() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbyIRtq5ziw-u3Lgy_lTi0i3l12pgjSYn5le2-TueYxwPgXs8u6QpUQbpifnFVh43hbF/exec';
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbzwRNUBv7oYmrLZcixWHDuWcDJBMHc8Vve7_XsmxH8si_2jBz5qluOiw2Xc2HPn3sGDEA/exec';
   const [contactError, setContactError] = useState("");
   const handleContactSubmit = () => {
     if (!formData.email && !formData.phone) {
