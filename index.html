@@ -22,6 +22,62 @@
     presets: [[Babel.availablePresets['react'], { runtime: 'classic' }]]
   });
 </script>
+<!-- Vercel Web Analytics -->
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- 한빛 B2B 커스텀 애널리틱스 -->
+<script>
+(function() {
+  const GAS_ANALYTICS = 'https://script.google.com/macros/s/AKfycbzqLtrs8O-Gbc77eRTqczKCT5-5TUDFSxzE_cs42MbUUwXrbF-KtFb15wQnLqe7bJnvaw/exec';
+  const SESSION_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const DEVICE = /Mobi|Android/i.test(navigator.userAgent) ? 'mobile' : (window.innerWidth < 1024 ? 'tablet' : 'desktop');
+  const REFERRER = document.referrer || 'direct';
+
+  function send(event, extra) {
+    const params = new URLSearchParams({
+      type: 'analytics',
+      timestamp: new Date().toISOString(),
+      session_id: SESSION_ID,
+      event: event,
+      device: DEVICE,
+      referrer: REFERRER,
+      extra: extra || ''
+    });
+    fetch(GAS_ANALYTICS + '?' + params.toString(), { mode: 'no-cors' }).catch(function(){});
+  }
+
+  // 페이지뷰
+  send('pageview');
+
+  // 체류시간 마일스톤 (30초·60초·120초)
+  [30, 60, 120].forEach(function(sec) {
+    setTimeout(function() { send('time_on_page', sec + 's'); }, sec * 1000);
+  });
+
+  // 스크롤 깊이 (25%·50%·75%·100%)
+  var scrollMarks = {25: false, 50: false, 75: false, 100: false};
+  window.addEventListener('scroll', function() {
+    var pct = Math.round((window.scrollY + window.innerHeight) / document.body.scrollHeight * 100);
+    [25, 50, 75, 100].forEach(function(mark) {
+      if (!scrollMarks[mark] && pct >= mark) {
+        scrollMarks[mark] = true;
+        send('scroll_depth', mark + '%');
+      }
+    });
+  }, { passive: true });
+
+  // 클릭 트래킹
+  document.addEventListener('click', function(e) {
+    var el = e.target.closest('button, a[href], [data-track]');
+    if (!el) return;
+    var track = el.getAttribute('data-track');
+    var text = (el.innerText || '').trim().slice(0, 40);
+    if (track) { send('click', track); }
+    else if (text) { send('click', text); }
+  }, { passive: true });
+
+  window.__hanbitAnalyticsSend = send;
+})();
+</script>
 <style>
   /* ===== 한빛 Design System CSS 변수 ===== */
   :root {
@@ -438,7 +494,7 @@ function LeadCaptureModal({ config, onClose }) {
     setSubmitting(true);
     PromoAnalytics.trackSubmit(config.slotId, config.resourceName);
     // API로 리드 데이터 전송
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbzwRNUBv7oYmrLZcixWHDuWcDJBMHc8Vve7_XsmxH8si_2jBz5qluOiw2Xc2HPn3sGDEA/exec';
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbzqLtrs8O-Gbc77eRTqczKCT5-5TUDFSxzE_cs42MbUUwXrbF-KtFb15wQnLqe7bJnvaw/exec';
     const params = new URLSearchParams({
       type: '자료다운로드',
       timestamp: new Date().toISOString(),
@@ -554,7 +610,7 @@ function HanbitB2BPage() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbzwRNUBv7oYmrLZcixWHDuWcDJBMHc8Vve7_XsmxH8si_2jBz5qluOiw2Xc2HPn3sGDEA/exec';
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbzqLtrs8O-Gbc77eRTqczKCT5-5TUDFSxzE_cs42MbUUwXrbF-KtFb15wQnLqe7bJnvaw/exec';
   const [contactError, setContactError] = useState("");
   const handleContactSubmit = () => {
     if (!formData.email && !formData.phone) {
