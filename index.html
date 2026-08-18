@@ -50,6 +50,10 @@
       extra: extra || ''
     });
     fetch(GAS_ANALYTICS + '?' + params.toString(), { mode: 'no-cors' }).catch(function(){});
+    // GA4 동시 전송
+    if (typeof gtag === 'function') {
+      gtag('event', event, { extra: extra || '', device: DEVICE });
+    }
   }
 
   // 페이지뷰
@@ -512,7 +516,10 @@ function LeadCaptureModal({ config, onClose }) {
       headcount: '-', timing: '-', message: '-',
     });
     fetch(`${GAS_URL}?${params.toString()}`, { mode: 'no-cors' })
-      .then(() => { setSubmitting(false); setSubmitted(true); })
+      .then(() => {
+        setSubmitting(false); setSubmitted(true);
+        if (typeof gtag === 'function') gtag('event', 'download_submit', { resource_name: config.resourceName });
+      })
       .catch(() => { setSubmitting(false); setSubmitted(true); });
   };
 
@@ -640,7 +647,10 @@ function HanbitB2BPage() {
       message: formData.message || '-',
     });
     fetch(`${GAS_URL}?${params.toString()}`, { mode: 'no-cors' })
-      .then(() => setFormState("success"))
+      .then(() => {
+        setFormState("success");
+        if (typeof gtag === 'function') gtag('event', 'consult_submit', { interest: formData.interest, headcount: formData.headcount });
+      })
       .catch(() => setFormState("error"));
   };
 
