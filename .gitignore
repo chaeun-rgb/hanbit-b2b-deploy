@@ -1,2 +1,4 @@
 .vercel
 *.backup-*.html
+node_modules
+index_backup_*.html

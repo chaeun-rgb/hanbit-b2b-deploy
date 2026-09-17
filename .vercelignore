@@ -1,0 +1,5 @@
+node_modules
+index.src.html
+build.mjs
+index_backup_*
+*.py
