@@ -1445,7 +1445,14 @@ function HanbitB2BPage() {
   const [heroIdx, setHeroIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const heroTouch = useRef(null);
+  const heroResume = useRef(null);
   const goHero = n => setHeroIdx((n + HERO_SLIDES.length) % HERO_SLIDES.length);
+  // 잠시 멈췄다가 스스로 재개 — 터치 기기에서 영구 정지되는 것 방지
+  const pauseHero = (ms = 8000) => {
+    setHeroPaused(true);
+    clearTimeout(heroResume.current);
+    heroResume.current = setTimeout(() => setHeroPaused(false), ms);
+  };
   useEffect(() => {
     if (heroPaused) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2595,9 +2602,17 @@ function HanbitB2BPage() {
       const dx = e.changedTouches[0].clientX - (heroTouch.current || 0);
       if (Math.abs(dx) > 45) goHero(heroIdx + (dx < 0 ? 1 : -1));
       heroTouch.current = null;
+      pauseHero();
     },
-    onMouseEnter: () => setHeroPaused(true),
-    onMouseLeave: () => setHeroPaused(false)
+    onMouseEnter: () => {
+      if (!matchMedia('(hover: hover)').matches) return;
+      clearTimeout(heroResume.current);
+      setHeroPaused(true);
+    },
+    onMouseLeave: () => {
+      if (!matchMedia('(hover: hover)').matches) return;
+      setHeroPaused(false);
+    }
   }, /*#__PURE__*/React.createElement("div", {
     className: "hb-track",
     style: {
@@ -2639,7 +2654,7 @@ function HanbitB2BPage() {
     className: 'hb-dot' + (i === heroIdx ? ' on' : ''),
     "aria-label": i + 1 + '번 배너',
     onClick: () => {
-      setHeroPaused(true);
+      pauseHero();
       goHero(i);
     }
   }))))), /*#__PURE__*/React.createElement("section", {
