@@ -23,6 +23,8 @@ const { code } = transformSync(jsx, {
 
 html = html.slice(0, i) + '<script>\n' + code + '\n</script>' + html.slice(end + '</script>'.length);
 html = html.replace('<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>\n', '');
+// 남은 Babel 참조가 있으면 빌드 실패시킴 (런타임 오류 방지)
+if (/\bBabel\./.test(html)) throw new Error('index.html에 Babel 참조가 남아 있습니다');
 if (html.includes('@babel/standalone')) throw new Error('babel 로더가 제거되지 않았습니다');
 
 writeFileSync(OUT, html);

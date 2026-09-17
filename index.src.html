@@ -26,11 +26,6 @@
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-<script>
-  Babel.registerPreset('react-classic', {
-    presets: [[Babel.availablePresets['react'], { runtime: 'classic' }]]
-  });
-</script>
 <!-- Vercel Web Analytics (disabled: /_vercel/ path not available on this domain) -->
 <!-- 한빛 B2B 커스텀 애널리틱스 -->
 <script>
@@ -199,6 +194,36 @@ const MATURITY_LEVELS = [
 ];
 
 const DIAGNOSIS_URL = "https://ai-level-check-seven.vercel.app/";
+
+/* === 상단 롤링 배너 슬라이드 ===
+   리드 계단의 입구: 자료(가벼움) → 진단(중간) → 상담(무거움) */
+const HERO_SLIDES = [
+  {
+    key: 'resource', emoji: '📥', tone: '#0d9488',
+    eyebrow: '무료 자료',
+    title: 'IT 프로젝트관리 AI 프롬프트 모음집',
+    desc: '기획·일정 관리·보고서 작성까지 실무에 바로 쓰는 프롬프트 25선',
+    cta: '무료 다운로드',
+    action: { type: 'popup', resourceName: 'IT프로젝트관리 프롬프트 모음집',
+              resourceDesc: '프로젝트 기획·일정 관리·보고서 작성에 바로 쓰는 AI 프롬프트 PDF (25페이지)' },
+  },
+  {
+    key: 'diagnosis', emoji: '📊', tone: '#6366f1',
+    eyebrow: '3분 진단',
+    title: '우리 조직의 AI 활용 수준은 몇 단계일까요',
+    desc: '20개 문항에 답하면 4단계로 진단하고 맞춤 커리큘럼을 제안해드립니다',
+    cta: '무료 진단 시작',
+    action: { type: 'link', url: DIAGNOSIS_URL },
+  },
+  {
+    key: 'consult', emoji: '💬', tone: '#b45309',
+    eyebrow: '맞춤 설계',
+    title: '우리 회사에 맞는 교육, 어떻게 짜야 할까요',
+    desc: '전담 매니저가 직무 분석부터 커리큘럼 설계까지 무료로 상담해드립니다',
+    cta: '교육 알아보기',
+    action: { type: 'scroll' },
+  },
+];
 
 /* === 오프라인 맞춤형 교육 레퍼런스 ===
    출처: AI 성숙도 표준 커리큘럼 제안서의 REFERENCES 블록 (기업 실명 · 현장 사진 · 로고) */
@@ -742,6 +767,30 @@ function HanbitB2BPage() {
 
   // 슬롯 찾기 헬퍼
   const getSlot = (id) => promoSlots.find(s => s.id === id && s.active);
+
+  // 상단 롤링 배너
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const heroTouch = useRef(null);
+  const goHero = (n) => setHeroIdx((n + HERO_SLIDES.length) % HERO_SLIDES.length);
+  useEffect(() => {
+    if (heroPaused) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setHeroIdx(i => (i + 1) % HERO_SLIDES.length), 5000);
+    return () => clearInterval(t);
+  }, [heroPaused]);
+
+  const handleHeroSlide = (sl) => {
+    if (typeof gtag === 'function') gtag('event', 'hero_slide_click', { slide: sl.key });
+    if (sl.action.type === 'popup') {
+      if (typeof gtag === 'function') gtag('event', 'download_click', { resource: sl.action.resourceName });
+      setModalConfig({ slotId: 'hero-' + sl.key, resourceName: sl.action.resourceName, resourceDesc: sl.action.resourceDesc });
+    } else if (sl.action.type === 'link') {
+      window.open(sl.action.url, '_blank', 'noopener');
+    } else {
+      scrollTo('문의하기');
+    }
+  };
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
     window.addEventListener("scroll", onScroll);
@@ -836,6 +885,49 @@ function HanbitB2BPage() {
 
         /* 고정 네비에 제목이 가리지 않도록 */
         section[id] { scroll-margin-top: 76px; }
+
+        /* === 상단 롤링 배너 === */
+        .hb-wrap { position: relative; max-width: 1200px; margin: 0 auto; }
+        .hb-view { overflow: hidden; border-radius: 20px; }
+        .hb-track { display: flex; transition: transform .45s cubic-bezier(.4,0,.2,1); }
+        .hb-slide {
+          flex: 0 0 100%; min-width: 0; box-sizing: border-box;
+          display: flex; align-items: center; gap: 28px;
+          padding: 34px 40px; cursor: pointer;
+          background: var(--color-bg-normal);
+          border: 1px solid var(--color-line-normal);
+          border-radius: 20px;
+        }
+        .hb-ico {
+          width: 60px; height: 60px; border-radius: 17px; flex-shrink: 0;
+          display: flex; align-items: center; justify-content: center; font-size: 28px;
+        }
+        .hb-txt { flex: 1; min-width: 0; }
+        .hb-eyebrow { font-size: 11.5px; font-weight: 800; letterSpacing: 1px; margin-bottom: 6px; }
+        .hb-title {
+          font-size: 20px; font-weight: 800; letter-spacing: -0.3px;
+          color: var(--color-label-normal); line-height: 1.4;
+        }
+        .hb-desc { font-size: 14px; color: var(--color-label-alternative); margin-top: 6px; line-height: 1.55; }
+        .hb-btn {
+          flex-shrink: 0; border: none; cursor: pointer; font-family: inherit; color: #fff;
+          font-size: 15px; font-weight: 700; padding: 14px 28px; border-radius: 10px;
+          white-space: nowrap; transition: filter .15s;
+        }
+        .hb-btn:hover { filter: brightness(1.08); }
+        .hb-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+        .hb-dot {
+          width: 7px; height: 7px; border-radius: 50%; border: none; padding: 0; cursor: pointer;
+          background: var(--color-line-normal); transition: all .2s;
+        }
+        .hb-dot.on { width: 22px; border-radius: 4px; background: var(--color-primary-normal); }
+        @media (max-width: 680px) {
+          .hb-slide { flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px 20px; }
+          .hb-title { font-size: 17.5px; }
+          .hb-desc { font-size: 13px; }
+          .hb-btn { width: 100%; padding: 15px 20px; font-size: 15.5px; }
+          .hb-ico { width: 48px; height: 48px; font-size: 24px; border-radius: 14px; }
+        }
 
         /* === 접기/펼치기 토글 === */
         .tg {
@@ -1541,38 +1633,44 @@ function HanbitB2BPage() {
           </div>
         </div>
       </section>
-      {/* === PROMO SLOT 1: HERO BANNER === */}
-      {(() => {
-        const slot = getSlot('hero-banner');
-        if (!slot) return null;
-        return (
-          <section onClick={() => handlePromoClick(slot, slot.action, slot.trackLabel)}
-            style={{ padding: '48px 20px', background: 'var(--color-bg-alternative)', cursor: 'pointer' }}
-          >
-            <div style={{
-              maxWidth: 1200, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 32,
-              padding: '40px 44px', borderRadius: 20,
-              background: 'var(--color-bg-normal)', border: '1px solid var(--color-line-normal)',
-              boxShadow: '0 4px 24px rgba(0,0,0,0.04)',
-              transition: 'all 0.3s ease', flexWrap: 'wrap'
-            }}
-              onMouseOver={e => { e.currentTarget.style.borderColor = 'var(--color-primary-normal)'; e.currentTarget.style.boxShadow = '0 8px 40px rgba(3,174,160,0.1)'; }}
-              onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--color-line-normal)'; e.currentTarget.style.boxShadow = '0 4px 24px rgba(0,0,0,0.04)'; }}
-            >
-              <div style={{ width: 64, height: 64, borderRadius: 18, background: 'var(--color-primary-tint)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, flexShrink: 0 }}>
-                {slot.accentEmoji || '📥'}
-              </div>
-              <div style={{ flex: 1, minWidth: 200 }}>
-                <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--color-label-normal)', letterSpacing: -0.3, lineHeight: 1.4 }}>{slot.title}</div>
-                <div style={{ fontSize: 14, color: 'var(--color-label-alternative)', marginTop: 6, lineHeight: 1.5 }}>{slot.subtitle}</div>
-              </div>
-              <button className="promo-btn" style={{ background: 'var(--color-primary-normal)', color: '#fff', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                {slot.buttonText} →
-              </button>
+      {/* === 상단 롤링 배너 (리드 계단 입구) === */}
+      <section style={{ padding: '44px 20px', background: 'var(--color-bg-alternative)' }}>
+        <div className="hb-wrap">
+          <div className="hb-view"
+               onTouchStart={e => { heroTouch.current = e.touches[0].clientX; setHeroPaused(true); }}
+               onTouchEnd={e => {
+                 const dx = e.changedTouches[0].clientX - (heroTouch.current || 0);
+                 if (Math.abs(dx) > 45) goHero(heroIdx + (dx < 0 ? 1 : -1));
+                 heroTouch.current = null;
+               }}
+               onMouseEnter={() => setHeroPaused(true)}
+               onMouseLeave={() => setHeroPaused(false)}>
+            <div className="hb-track" style={{ transform: 'translateX(-' + (heroIdx * 100) + '%)' }}>
+              {HERO_SLIDES.map(sl => (
+                <div key={sl.key} className="hb-slide"
+                     onClick={() => handleHeroSlide(sl)}>
+                  <div className="hb-ico" style={{ background: sl.tone + '18' }}>{sl.emoji}</div>
+                  <div className="hb-txt">
+                    <div className="hb-eyebrow" style={{ color: sl.tone }}>{sl.eyebrow}</div>
+                    <div className="hb-title">{sl.title}</div>
+                    <div className="hb-desc">{sl.desc}</div>
+                  </div>
+                  <button className="hb-btn" style={{ background: sl.tone }}
+                          onClick={e => { e.stopPropagation(); handleHeroSlide(sl); }}>
+                    {sl.cta} →
+                  </button>
+                </div>
+              ))}
             </div>
-          </section>
-        );
-      })()}
+          </div>
+          <div className="hb-dots">
+            {HERO_SLIDES.map((sl, i) => (
+              <button key={sl.key} className={'hb-dot' + (i === heroIdx ? ' on' : '')}
+                      aria-label={(i + 1) + '번 배너'} onClick={() => { setHeroPaused(true); goHero(i); }} />
+            ))}
+          </div>
+        </div>
+      </section>
       {/* === PARTNER ROLLING TICKER === */}
       <section style={{ padding: '48px 0', background: 'var(--color-bg-normal)', overflow: 'hidden' }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
