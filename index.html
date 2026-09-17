@@ -1072,6 +1072,31 @@ function useViewTracking(slotId, active) {
   return ref;
 }
 
+/* === 접기/펼치기 토글 ===
+   순수 <details>라 JS 없이 동작하고, 접힌 내용도 HTML에 남아 검색엔진이 읽는다 */
+function Toggle({
+  title,
+  summary,
+  children,
+  defaultOpen = false
+}) {
+  return /*#__PURE__*/React.createElement("details", {
+    className: "tg",
+    open: defaultOpen
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "tg-sum"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "tg-ico",
+    "aria-hidden": "true"
+  }, "\u25B8"), /*#__PURE__*/React.createElement("span", {
+    className: "tg-title"
+  }, title), summary && /*#__PURE__*/React.createElement("span", {
+    className: "tg-sub"
+  }, summary)), /*#__PURE__*/React.createElement("div", {
+    className: "tg-body"
+  }, children));
+}
+
 /* === 개인정보 수집·이용 동의 ===
    수집 항목/목적/보유기간을 고지하고 명시적 동의를 받는다. */
 const PRIVACY_POLICY_URL = 'https://www.hanbit.co.kr/member/privacy_policy.html';
@@ -1485,6 +1510,70 @@ function HanbitB2BPage() {
 
         /* 고정 네비에 제목이 가리지 않도록 */
         section[id] { scroll-margin-top: 76px; }
+
+        /* === 접기/펼치기 토글 === */
+        .tg {
+          border: 1px solid var(--color-line-normal);
+          border-radius: 14px; background: var(--color-bg-normal);
+          overflow: hidden; margin-bottom: 14px;
+        }
+        .tg-sum {
+          list-style: none; cursor: pointer; user-select: none;
+          display: flex; align-items: center; gap: 12px;
+          padding: 20px 24px; transition: background .15s;
+        }
+        .tg-sum::-webkit-details-marker { display: none; }
+        .tg-sum:hover { background: var(--color-bg-alternative); }
+        .tg-ico {
+          color: var(--color-primary-normal); font-size: 13px;
+          flex-shrink: 0; transition: transform .2s ease;
+        }
+        .tg[open] .tg-ico { transform: rotate(90deg); }
+        .tg-title {
+          font-size: 17px; font-weight: 700; letter-spacing: -0.3px;
+          color: var(--color-label-strong);
+        }
+        .tg-sub {
+          font-size: 13px; color: var(--color-label-alternative);
+          margin-left: auto; text-align: right;
+        }
+        .tg-body { padding: 4px 24px 24px; }
+        @media (max-width: 680px) {
+          .tg-sum { padding: 16px 16px; gap: 9px; flex-wrap: wrap; }
+          .tg-title { font-size: 15.5px; }
+          .tg-sub { margin-left: 0; width: 100%; text-align: left; font-size: 12.5px; padding-left: 22px; }
+          .tg-body { padding: 4px 14px 18px; }
+        }
+
+        /* === 레벨별 학습경로 — 반응형 === */
+        /* 상단 3단계 플로우 */
+        .rm-stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+        /* 레벨 행: 토글 (헤더 = 색상 바) */
+        .rm-row { display: block; }
+        .rm-rail {
+          list-style: none; cursor: pointer; user-select: none;
+          display: flex; flex-direction: row; align-items: center; gap: 12px;
+          padding: 16px 24px; text-align: left; transition: filter .15s;
+        }
+        .rm-rail::-webkit-details-marker { display: none; }
+        .rm-rail:hover { filter: brightness(1.06); }
+        .rm-rail > div { margin-bottom: 0 !important; }
+        .rm-caret { margin-left: auto; color: #fff; font-size: 13px; transition: transform .2s ease; flex-shrink: 0; }
+        .rm-row[open] .rm-caret { transform: rotate(180deg); }
+        .rm-body { min-width: 0; padding: 24px 28px; }
+        /* 과정 카드 그리드 */
+        .rm-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+        @media (max-width: 900px) {
+          .rm-cards { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 680px) {
+          .rm-stages { grid-template-columns: 1fr; }
+          .rm-rail { padding: 14px 16px; gap: 9px; }
+          .rm-rail-sub { white-space: normal !important; font-size: 11px !important; }
+          .rm-body { padding: 18px 14px; }
+          .rm-cards { grid-template-columns: 1fr; }
+        }
         ::selection { background: var(--color-primary-normal); color: var(--color-inverse-label); }
 
         /* === NAV === */
@@ -2984,32 +3073,10 @@ function HanbitB2BPage() {
       maxWidth: 1200,
       margin: "0 auto"
     }
+  }, /*#__PURE__*/React.createElement(Toggle, {
+    title: "\uAE30\uC874 \uAE30\uC5C5\uAD50\uC721 vs \uD55C\uBE5B+",
+    summary: "\uAC19\uC740 \uAD50\uC721\uBE44, \uB2E4\uB978 \uACB0\uACFC"
   }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      marginBottom: 56
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 13,
-      fontWeight: 700,
-      color: "var(--color-primary-normal)",
-      letterSpacing: 2
-    }
-  }, "COMPARISON"), /*#__PURE__*/React.createElement("h2", {
-    className: "section-h2",
-    style: {
-      fontWeight: 800,
-      marginTop: 12,
-      letterSpacing: -1
-    }
-  }, "\uAE30\uC874 \uAE30\uC5C5\uAD50\uC721 vs \uD55C\uBE5B+"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "var(--color-label-alternative)",
-      marginTop: 12,
-      fontSize: 16
-    }
-  }, "\uAC19\uC740 \uAD50\uC721\uBE44, \uB2E4\uB978 \uACB0\uACFC")), /*#__PURE__*/React.createElement("div", {
     style: {
       borderRadius: 20,
       overflow: "hidden",
@@ -3078,7 +3145,7 @@ function HanbitB2BPage() {
     style: {
       marginRight: 8
     }
-  }, "\u2713"), c.hanbit))))), /*#__PURE__*/React.createElement("section", {
+  }, "\u2713"), c.hanbit)))))), /*#__PURE__*/React.createElement("section", {
     className: "mid-cta"
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -3581,10 +3648,8 @@ function HanbitB2BPage() {
       fontSize: 15
     }
   }, "AI \uC5D0\uC774\uC804\uD2B8 \uC2DC\uB300, \uC2E4\uBB34 \uC911\uC2EC IT \uAD50\uC721 \u2014 \uAE30\uC5C5 \uB9DE\uCDA4\uC73C\uB85C \uC124\uACC4\uD569\uB2C8\uB2E4")), /*#__PURE__*/React.createElement("div", {
+    className: "rm-stages",
     style: {
-      display: 'grid',
-      gridTemplateColumns: 'repeat(3, 1fr)',
-      gap: 0,
       marginBottom: 56,
       borderRadius: 16,
       overflow: 'hidden',
@@ -3955,24 +4020,16 @@ function HanbitB2BPage() {
         link: 'https://www.hanbit.co.kr/product/C3063330633'
       }]
     }]
-  }].map((tier, ti) => /*#__PURE__*/React.createElement("div", {
+  }].map((tier, ti) => /*#__PURE__*/React.createElement("details", {
     key: ti,
+    className: "rm-row",
     style: {
-      display: 'flex',
       borderTop: ti > 0 ? '1px solid var(--color-line-normal)' : 'none'
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "rm-rail",
     style: {
-      width: 160,
-      flexShrink: 0,
-      background: tier.color,
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'flex-start',
-      padding: '32px 12px',
-      paddingTop: 40,
-      textAlign: 'center'
+      background: tier.color
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -3983,6 +4040,7 @@ function HanbitB2BPage() {
       marginBottom: 6
     }
   }, tier.lvl), /*#__PURE__*/React.createElement("div", {
+    className: "rm-rail-sub",
     style: {
       fontSize: 11,
       color: 'rgba(255,255,255,0.75)',
@@ -3999,11 +4057,12 @@ function HanbitB2BPage() {
       padding: '3px 14px',
       borderRadius: 20
     }
-  }, tier.cnt, "\uAC1C")), /*#__PURE__*/React.createElement("div", {
+  }, tier.cnt, "\uAC1C"), /*#__PURE__*/React.createElement("span", {
+    className: "rm-caret",
+    "aria-hidden": "true"
+  }, "\u25BE")), /*#__PURE__*/React.createElement("div", {
+    className: "rm-body",
     style: {
-      flex: 1,
-      padding: '24px 28px',
-      minWidth: 0,
       background: 'var(--color-bg-normal)'
     }
   }, tier.isCDL ? /*#__PURE__*/React.createElement("div", {
@@ -4085,11 +4144,7 @@ function HanbitB2BPage() {
       color: 'var(--color-label-assistive)'
     }
   }, grp.cards.length)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'grid',
-      gridTemplateColumns: 'repeat(3, 1fr)',
-      gap: 12
-    }
+    className: "rm-cards"
   }, grp.cards.map((card, ci) => /*#__PURE__*/React.createElement("div", {
     key: ci,
     style: {
@@ -4726,26 +4781,10 @@ function HanbitB2BPage() {
       maxWidth: 1200,
       margin: "0 auto"
     }
+  }, /*#__PURE__*/React.createElement(Toggle, {
+    title: "\uB3C4\uC785 \uD504\uB85C\uC138\uC2A4",
+    summary: "\uC0C1\uB2F4 \u2192 \uC124\uACC4 \u2192 \uC6B4\uC601 \u2192 \uC131\uACFC \uB9AC\uD3EC\uD2B8"
   }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      marginBottom: 64
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 13,
-      fontWeight: 700,
-      color: "var(--color-primary-normal)",
-      letterSpacing: 2
-    }
-  }, "PROCESS"), /*#__PURE__*/React.createElement("h2", {
-    className: "section-h2",
-    style: {
-      fontWeight: 800,
-      marginTop: 12,
-      letterSpacing: -1
-    }
-  }, "\uB3C4\uC785 \uD504\uB85C\uC138\uC2A4")), /*#__PURE__*/React.createElement("div", {
     className: "grid-4"
   }, processSteps.map((ps, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
@@ -4784,7 +4823,7 @@ function HanbitB2BPage() {
       fontSize: 20,
       color: "var(--color-label-assistive)"
     }
-  }, "\u2192"))))), /*#__PURE__*/React.createElement("section", {
+  }, "\u2192")))))), /*#__PURE__*/React.createElement("section", {
     id: "\uBB38\uC758\uD558\uAE30",
     className: "section-pad",
     style: {
