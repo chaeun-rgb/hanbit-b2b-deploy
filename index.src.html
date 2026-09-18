@@ -202,6 +202,7 @@ const HERO_SLIDES = [
   {
     key: 'brand',
     visual: 'brand',
+    tone: '#0d9488',
     badge: 'AI 시대의 IT 전문 기업교육 파트너',
     h1: ['AI 시대,', '우리 조직의 |IT 역량 격차|를', '어떻게 줄일 것인가'],
     desc: ['도서와 영상을 결합한 통합 학습 환경,',
@@ -212,6 +213,7 @@ const HERO_SLIDES = [
   {
     key: 'resource',
     visual: 'resource',
+    tone: '#0ea5e9',
     badge: '무료 자료 · IT 프로젝트관리',
     h1: ['실무에 바로 쓰는', 'AI |프롬프트 25선|을', '무료로 받아보세요'],
     desc: ['프로젝트 기획·일정 관리·보고서 작성까지',
@@ -224,12 +226,24 @@ const HERO_SLIDES = [
   {
     key: 'diagnosis',
     visual: 'diagnosis',
+    tone: '#6366f1',
     badge: '3분 무료 진단',
     h1: ['우리 조직의', 'AI 활용 수준은', '|몇 단계|일까요'],
     desc: ['20개 문항에 답하면 4단계로 진단하고,',
            '수준에 맞는 교육 커리큘럼을 바로 제안해드립니다.'],
     primary:   { label: '무료 진단 시작', track: 'hero_diagnosis_click', act: { type: 'link', url: DIAGNOSIS_URL } },
     secondary: { label: '4단계 살펴보기 →', track: 'hero_levels_click', act: { type: 'scroll', id: '진단' } },
+  },
+  {
+    key: 'consult',
+    visual: 'consult',
+    tone: '#f59e0b',
+    badge: '맞춤 커리큘럼 설계',
+    h1: ['우리 회사에 맞는 교육,', '|전담 매니저|가', '함께 설계해드립니다'],
+    desc: ['직무 분석부터 커리큘럼 구성·운영·성과 리포트까지.',
+           '상담과 제안서는 무료이고, 3영업일 이내 연락드립니다.'],
+    primary:   { label: '무료 상담 신청', track: 'hero_consult2_click', act: { type: 'scroll', id: '문의하기' } },
+    secondary: { label: '도입 사례 보기 →', track: 'hero_case_click', act: { type: 'scroll', id: '고객사례' } },
   },
 ];
 
@@ -794,7 +808,66 @@ function HeroVisualDiagnosis() {
   );
 }
 
-const HERO_VISUALS = { brand: HeroVisualBrand, resource: HeroVisualResource, diagnosis: HeroVisualDiagnosis };
+function HeroVisualConsult() {
+  const steps = [
+    { n: '01', t: '상담 신청',        d: '3영업일 이내 연락',   done: true },
+    { n: '02', t: '요구사항 분석',     d: '직무·인원·수준 파악' },
+    { n: '03', t: '커리큘럼 설계',     d: '과정 조합 + 일정' },
+    { n: '04', t: '제안서 전달',       d: '견적 포함 · 무료' },
+  ];
+  return (
+    <React.Fragment>
+      {/* 오른쪽으로 붙여 브랜드 슬라이드와 무게중심을 바꾼다 */}
+      <div className="ai-panel" style={{ position: "absolute", top: 98, right: 0, width: 352, zIndex: 1, boxShadow: "0 30px 70px rgba(3,7,18,0.14)" }}>
+        <div className="ai-panel-inner">
+          <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 18 }}>
+            <div style={{ width: 38, height: 38, borderRadius: 11, background: "linear-gradient(135deg, #f59e0b, #0d9488)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, color: "#fff" }}>💬</div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 14, fontWeight: 800, color: "var(--color-label-strong)", letterSpacing: -0.3 }}>무료 교육 상담</div>
+              <div style={{ fontSize: 11, color: "var(--color-label-alternative)" }}>전담 매니저 1:1 진행</div>
+            </div>
+            <span style={{ fontSize: 10, fontWeight: 700, color: "#b45309", background: "#fef3c7", padding: "4px 9px", borderRadius: 100 }}>무료</span>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+            {steps.map((st, i) => (
+              <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", alignSelf: "stretch" }}>
+                  <span style={{ width: 22, height: 22, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: 9, fontWeight: 800, color: st.done ? "#fff" : "var(--color-label-assistive)",
+                    background: st.done ? "var(--color-primary-normal)" : "var(--color-fill-normal)" }}>{st.done ? "✓" : st.n}</span>
+                  {i < steps.length - 1 && <span style={{ width: 2, flex: 1, minHeight: 18, background: "var(--color-line-alternative)" }} />}
+                </div>
+                <div style={{ paddingBottom: i < steps.length - 1 ? 14 : 0 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--color-label-strong)" }}>{st.t}</div>
+                  <div style={{ fontSize: 11, color: "var(--color-label-alternative)", marginTop: 2 }}>{st.d}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="hero-float-card card-2" style={{ top: 0, left: -22, right: "auto", width: 188, zIndex: 2 }}>
+        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-label-alternative)", marginBottom: 6 }}>지금까지</div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
+          <span style={{ fontSize: 30, fontWeight: 800, color: "var(--color-primary-heavy)", letterSpacing: -1 }}>200</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--color-label-neutral)" }}>개+ 기업</span>
+        </div>
+        <div style={{ fontSize: 10, color: "var(--color-label-assistive)", marginTop: 2 }}>교육 도입·운영 경험</div>
+      </div>
+      <div className="hero-float-card card-3" style={{ bottom: 26, left: 6, width: 244, zIndex: 2 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ width: 32, height: 32, borderRadius: 10, background: "#fef3c7", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>📄</div>
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "var(--color-label-strong)" }}>커리큘럼 제안서 무료</div>
+            <div style={{ fontSize: 10, color: "var(--color-label-alternative)" }}>견적·일정 포함해 보내드립니다</div>
+          </div>
+        </div>
+      </div>
+    </React.Fragment>
+  );
+}
+
+const HERO_VISUALS = { brand: HeroVisualBrand, resource: HeroVisualResource, diagnosis: HeroVisualDiagnosis, consult: HeroVisualConsult };
 
 /* === 접기/펼치기 토글 ===
    순수 <details>라 JS 없이 동작하고, 접힌 내용도 HTML에 남아 검색엔진이 읽는다 */
@@ -993,7 +1066,7 @@ function HanbitB2BPage() {
   useEffect(() => {
     if (heroPaused) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setHeroIdx(i => (i + 1) % HERO_SLIDES.length), 3000);
+    const t = setInterval(() => setHeroIdx(i => (i + 1) % HERO_SLIDES.length), 4000);
     return () => clearInterval(t);
   }, [heroPaused]);
 
@@ -1305,7 +1378,7 @@ function HanbitB2BPage() {
         .pulse-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary-normal); flex-shrink: 0; }
         .pulse-dot::after {
           content: ''; position: absolute; inset: 0; border-radius: 50%;
-          background: var(--color-primary-normal); animation: pulseRing 2s ease-out infinite;
+          background: inherit; animation: pulseRing 2s ease-out infinite;
         }
         @keyframes pulseRing { 0%{transform:scale(1);opacity:0.6} 100%{transform:scale(3.4);opacity:0} }
         /* focal AI panel with rotating gradient border */
@@ -1769,12 +1842,14 @@ function HanbitB2BPage() {
               const off = si !== heroIdx;
               return (
               <div key={sl.key} className="hero-pane" aria-hidden={off}
-                   style={{ pointerEvents: off ? 'none' : 'auto' }}>
+                   style={{ pointerEvents: off ? 'none' : 'auto',
+                            background: 'radial-gradient(ellipse 62% 78% at 74% 34%, ' + sl.tone + '3d, transparent 62%),'
+                                      + 'radial-gradient(ellipse 50% 60% at 6% 92%, ' + sl.tone + '24, transparent 64%)' }}>
                 <div className="hero-row">
                   <div className="hero-copy">
                     <div style={{ display: "inline-flex", alignItems: "center", gap: 9, whiteSpace: "nowrap", padding: "7px 16px 7px 13px", background: "rgba(255,255,255,0.07)", border: "1px solid var(--ink-line)", boxShadow: "0 2px 16px rgba(0,0,0,0.18)", borderRadius: 100, marginBottom: 24, backdropFilter: "blur(8px)" }}>
-                      <span className="pulse-dot" />
-                      <span style={{ color: "var(--ink-emerald)", fontSize: 13, fontWeight: 700 }}>{sl.badge}</span>
+                      <span className="pulse-dot" style={{ background: sl.tone }} />
+                      <span style={{ color: sl.key === 'brand' ? 'var(--ink-emerald)' : sl.tone, fontSize: 13, fontWeight: 700, filter: 'brightness(1.35)' }}>{sl.badge}</span>
                     </div>
                     <H className="hero-h1" style={{ fontWeight: 800, color: "var(--ink-label)", lineHeight: 1.28, letterSpacing: -1, marginBottom: 20 }}>
                       {sl.h1.map(heroLine)}
