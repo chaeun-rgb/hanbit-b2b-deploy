@@ -1191,40 +1191,46 @@ function HanbitB2BPage() {
         .hero-pane { flex: 0 0 100%; min-width: 0; }
         .hero-row {
           display: flex; align-items: center; gap: 48px;
-          max-width: 1200px; margin: 0 auto; padding: 76px 20px 0; width: 100%;
+          max-width: 1200px; margin: 0 auto; padding: 76px 20px 40px; width: 100%;
         }
         .hero-copy { flex: 1; min-width: 0; }
         .hero-foot {
-          position: relative; z-index: 3;
-          max-width: 1200px; margin: 0 auto; padding: 0 20px 72px; width: 100%;
+          position: relative; z-index: 3; width: 100%;
+          border-top: 1px solid rgba(255,255,255,0.09);
+          background: linear-gradient(180deg, rgba(2,14,16,0.28), rgba(2,14,16,0.62));
         }
-        .hero-stats { display: flex; gap: 0; width: 100%; max-width: 480px; margin-top: 44px; }
-        .hero-dots { display: flex; gap: 8px; margin-top: 30px; }
+        .hero-foot-inner {
+          max-width: 1200px; margin: 0 auto; width: 100%;
+          padding: 22px 20px 24px;
+          display: flex; align-items: center; gap: 24px;
+        }
+        .hero-stats { display: flex; gap: 0; flex: 1; max-width: 520px; }
+        .hero-dots { display: flex; gap: 8px; margin-left: auto; flex-shrink: 0; }
         .hero-dot {
           width: 8px; height: 8px; border-radius: 50%; border: none; padding: 0; cursor: pointer;
           background: rgba(255,255,255,0.26); transition: width .22s, background .22s, border-radius .22s;
         }
         .hero-dot:hover { background: rgba(255,255,255,0.45); }
         .hero-dot.on { width: 26px; border-radius: 4px; background: var(--ink-emerald); }
-        @media (min-width: 992px) { .hero-row { padding: 92px 20px 0; } }
+        @media (min-width: 992px) { .hero-row { padding: 92px 20px 48px; } }
         @media (prefers-reduced-motion: reduce) { .hero-track { transition: none; } }
         @media (max-width: 680px) {
           /* 배지~도트가 첫 화면에 다 들어오도록 세로를 압축한다 */
           /* 상단 고정 헤더(61px) 아래로 배지가 내려오도록 */
-          .hero-row { padding: 84px 20px 0; }
-          .hero-foot { padding: 0 20px 44px; }
+          .hero-row { padding: 84px 20px 30px; }
           .hero-copy > div:first-child { margin-bottom: 18px !important; }
           .hero-copy .hero-h1 { margin-bottom: 14px !important; }
           .hero-copy p { font-size: 15.5px !important; line-height: 1.6 !important; margin-bottom: 26px !important; }
           .hero-copy .cta-primary,
           .hero-copy .cta-secondary { width: 100%; font-size: 16px !important; padding: 15px 20px !important; }
           .hero-ctas { gap: 10px !important; }
-          .hero-stats { margin-top: 28px; max-width: none; }
+          .hero-foot-inner { flex-wrap: wrap; gap: 14px; padding: 16px 20px 18px; }
+          .hero-stats { flex: 1 0 100%; max-width: none; }
           .hero-stats > div { padding: 0 4px !important; }
           .hero-stats > div > div:first-child { font-size: 25px !important; }
           /* '검증된 콘텐츠'가 두 줄로 쪼개지지 않게 */
           .hero-stats > div > div:last-child { font-size: 11px !important; white-space: nowrap; }
-          .hero-dots { margin-top: 20px; }
+          .hero-dots { margin: 0 auto; }
         }
 
         /* === 접기/펼치기 토글 === */
@@ -1874,8 +1880,9 @@ function HanbitB2BPage() {
             })}
           </div>
         </div>
+        {/* 히어로 바닥면 — 슬라이드와 무관하게 고정되는 신뢰 바 */}
         <div className="hero-foot">
-          {/* 신뢰 지표 — 슬라이드와 무관하게 항상 고정 */}
+          <div className="hero-foot-inner">
           <div className="fade-up fade-up-d4 hero-stats">
             {stats.map((s, i) => (
               <div key={i} style={{ flex: 1, textAlign: "center", padding: "0 10px", borderRight: i < stats.length - 1 ? "1px solid var(--ink-line)" : "none" }}>
@@ -1892,6 +1899,7 @@ function HanbitB2BPage() {
                       aria-label={(i + 1) + '번 슬라이드'} aria-current={i === heroIdx}
                       onClick={() => { pauseHero(); goHero(i); }} />
             ))}
+          </div>
           </div>
         </div>
       </section>
