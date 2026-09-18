@@ -229,6 +229,7 @@ const DIAGNOSIS_URL = "https://ai-level-check-seven.vercel.app/";
    h1 배열의 |...| 구간은 그라데이션 강조로 렌더링된다. */
 const HERO_SLIDES = [{
   key: 'brand',
+  visual: 'brand',
   badge: 'AI 시대의 IT 전문 기업교육 파트너',
   h1: ['AI 시대,', '우리 조직의 |IT 역량 격차|를', '어떻게 줄일 것인가'],
   desc: ['도서와 영상을 결합한 통합 학습 환경,', '4,000종 콘텐츠로 직무별·수준별 맞춤 교육을 설계합니다.'],
@@ -250,6 +251,7 @@ const HERO_SLIDES = [{
   }
 }, {
   key: 'resource',
+  visual: 'resource',
   badge: '무료 자료 · IT 프로젝트관리',
   h1: ['실무에 바로 쓰는', 'AI |프롬프트 25선|을', '무료로 받아보세요'],
   desc: ['프로젝트 기획·일정 관리·보고서 작성까지', '현업에서 검증된 프롬프트를 PDF 한 권으로 정리했습니다.'],
@@ -272,6 +274,7 @@ const HERO_SLIDES = [{
   }
 }, {
   key: 'diagnosis',
+  visual: 'diagnosis',
   badge: '3분 무료 진단',
   h1: ['우리 조직의', 'AI 활용 수준은', '|몇 단계|일까요'],
   desc: ['20개 문항에 답하면 4단계로 진단하고,', '수준에 맞는 교육 커리큘럼을 바로 제안해드립니다.'],
@@ -1146,6 +1149,661 @@ function useViewTracking(slotId, active) {
   return ref;
 }
 
+/* === 히어로 우측 비주얼 3종 — 슬라이드마다 교체 === */
+function HeroVisualBrand() {
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "ai-panel",
+    style: {
+      position: "absolute",
+      top: 44,
+      left: "50%",
+      transform: "translateX(-50%)",
+      width: 364,
+      zIndex: 1,
+      boxShadow: "0 30px 70px rgba(3,7,18,0.14)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ai-panel-inner"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 11,
+      marginBottom: 18
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 38,
+      height: 38,
+      borderRadius: 11,
+      background: "linear-gradient(135deg, var(--color-primary-normal), #2bc6ff)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 19,
+      color: "#fff"
+    }
+  }, "\u2726"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      fontWeight: 800,
+      color: "var(--color-label-strong)",
+      letterSpacing: -0.3
+    }
+  }, "AI \uB9DE\uCDA4 \uB7EC\uB2DD \uD2B8\uB799"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: "var(--color-label-alternative)"
+    }
+  }, "\uC9C1\uBB34\xB7\uC218\uC900\uBCC4 \uC790\uB3D9 \uC124\uACC4")), /*#__PURE__*/React.createElement("span", {
+    style: {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 5,
+      fontSize: 10,
+      fontWeight: 700,
+      color: "var(--color-primary-heavy)",
+      background: "var(--color-primary-tint)",
+      padding: "4px 9px",
+      borderRadius: 100
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "pulse-dot",
+    style: {
+      width: 6,
+      height: 6
+    }
+  }), "LIVE")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 13,
+      marginBottom: 18
+    }
+  }, [{
+    n: "데이터 분석",
+    v: 78
+  }, {
+    n: "머신러닝",
+    v: 62
+  }, {
+    n: "클라우드 인프라",
+    v: 45
+  }].map((sk, i) => /*#__PURE__*/React.createElement("div", {
+    key: i
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      marginBottom: 6
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      fontWeight: 600,
+      color: "var(--color-label-neutral)"
+    }
+  }, sk.n), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      fontWeight: 700,
+      color: "var(--color-primary-heavy)"
+    }
+  }, sk.v, "%")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 7,
+      borderRadius: 100,
+      background: "var(--color-fill-normal)",
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "skill-fill",
+    style: {
+      width: sk.v + "%",
+      height: "100%",
+      borderRadius: 100,
+      background: "linear-gradient(90deg, var(--color-primary-normal), #2bc6ff)"
+    }
+  }))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderTop: "1px solid var(--color-line-alternative)",
+      paddingTop: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 600,
+      color: "var(--color-label-alternative)",
+      marginBottom: 10
+    }
+  }, "\uC6D4\uAC04 \uD559\uC2B5 \uD65C\uB3D9"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "flex-end",
+      gap: 7,
+      height: 44
+    }
+  }, [40, 56, 48, 72, 65, 88, 80].map((h, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      flex: 1,
+      height: h + "%",
+      borderRadius: 4,
+      background: i >= 5 ? "var(--color-primary-normal)" : "var(--color-primary-soft)"
+    }
+  })))))), /*#__PURE__*/React.createElement("div", {
+    className: "hero-float-card card-2",
+    style: {
+      top: 0,
+      right: -12,
+      width: 178
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 600,
+      color: "var(--color-label-alternative)",
+      marginBottom: 8
+    }
+  }, "\uD3C9\uADE0 \uC774\uC218\uC728"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "baseline",
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 30,
+      fontWeight: 800,
+      color: "var(--color-primary-heavy)",
+      letterSpacing: -1
+    }
+  }, "94%"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      fontWeight: 700,
+      color: "var(--color-status-positive)"
+    }
+  }, "\u25B2 22%p")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: "var(--color-label-assistive)",
+      marginTop: 2
+    }
+  }, "\uC5C5\uACC4 \uD3C9\uADE0 \uB300\uBE44")), /*#__PURE__*/React.createElement("div", {
+    className: "hero-float-card card-3",
+    style: {
+      bottom: 24,
+      left: -16,
+      width: 226
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 11,
+      marginBottom: 11
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 34,
+      height: 34,
+      borderRadius: 10,
+      background: "var(--color-primary-tint)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 17
+    }
+  }, "\uD83D\uDCDA"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 700,
+      color: "var(--color-label-strong)"
+    }
+  }, "\uB3C4\uC11C+\uC601\uC0C1 \uD1B5\uD569 \uD559\uC2B5"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: "var(--color-label-alternative)"
+    }
+  }, "\uC5C5\uACC4 \uC720\uC77C \xB7 O'Reilly \xB7 Packt"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 5
+    }
+  }, ["Python", "AI", "Cloud"].map((t, i) => /*#__PURE__*/React.createElement("span", {
+    key: i,
+    style: {
+      fontSize: 10,
+      fontWeight: 600,
+      color: "var(--color-primary-heavy)",
+      background: "var(--color-primary-tint)",
+      padding: "3px 9px",
+      borderRadius: 100
+    }
+  }, t)))));
+}
+function HeroVisualResource() {
+  const rows = [{
+    no: '01',
+    t: '프로젝트 킥오프 기획서 초안 작성'
+  }, {
+    no: '02',
+    t: 'WBS·마일스톤 자동 분해'
+  }, {
+    no: '03',
+    t: '주간 진척 보고서 요약'
+  }, {
+    no: '04',
+    t: '리스크 식별 및 대응안 도출'
+  }];
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "ai-panel",
+    style: {
+      position: "absolute",
+      top: 52,
+      left: "50%",
+      transform: "translateX(-50%)",
+      width: 364,
+      zIndex: 1,
+      boxShadow: "0 30px 70px rgba(3,7,18,0.14)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ai-panel-inner"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 11,
+      marginBottom: 18
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 38,
+      height: 38,
+      borderRadius: 11,
+      background: "linear-gradient(135deg, #0d9488, #2dd4bf)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 18,
+      color: "#fff"
+    }
+  }, "PDF"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      fontWeight: 800,
+      color: "var(--color-label-strong)",
+      letterSpacing: -0.3
+    }
+  }, "IT \uD504\uB85C\uC81D\uD2B8\uAD00\uB9AC \uD504\uB86C\uD504\uD2B8"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: "var(--color-label-alternative)"
+    }
+  }, "25\uD398\uC774\uC9C0 \xB7 \uD504\uB86C\uD504\uD2B8 25\uAC1C")), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 10,
+      fontWeight: 700,
+      color: "var(--color-primary-heavy)",
+      background: "var(--color-primary-tint)",
+      padding: "4px 9px",
+      borderRadius: 100
+    }
+  }, "\uBB34\uB8CC")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 9,
+      marginBottom: 16
+    }
+  }, rows.map((r, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      padding: "10px 12px",
+      borderRadius: 10,
+      background: "var(--color-bg-alternative)",
+      border: "1px solid var(--color-line-alternative)"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 10,
+      fontWeight: 800,
+      color: "var(--color-primary-heavy)",
+      fontVariantNumeric: "tabular-nums"
+    }
+  }, r.no), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      fontWeight: 600,
+      color: "var(--color-label-neutral)",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis"
+    }
+  }, r.t)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderTop: "1px solid var(--color-line-alternative)",
+      paddingTop: 13,
+      display: "flex",
+      alignItems: "center",
+      gap: 7
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      color: "var(--color-label-alternative)"
+    }
+  }, "\uC678 21\uAC1C \uD504\uB86C\uD504\uD2B8 \uC218\uB85D"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      marginLeft: "auto",
+      fontSize: 11,
+      fontWeight: 700,
+      color: "var(--color-primary-heavy)"
+    }
+  }, "\uBCF5\uC0AC\uD574\uC11C \uBC14\uB85C \uC0AC\uC6A9 \u2192")))), /*#__PURE__*/React.createElement("div", {
+    className: "hero-float-card card-2",
+    style: {
+      top: 6,
+      right: -10,
+      width: 190
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 32,
+      height: 32,
+      borderRadius: 10,
+      background: "var(--color-primary-tint)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 16
+    }
+  }, "\u2709\uFE0F"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 700,
+      color: "var(--color-label-strong)"
+    }
+  }, "\uC774\uBA54\uC77C\uB85C \uC989\uC2DC \uBC1C\uC1A1"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: "var(--color-label-alternative)"
+    }
+  }, "\uC2E0\uCCAD \uD6C4 \uBC14\uB85C \uBC1B\uC544\uBCF4\uC138\uC694")))), /*#__PURE__*/React.createElement("div", {
+    className: "hero-float-card card-3",
+    style: {
+      bottom: 20,
+      left: -18,
+      width: 246
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 600,
+      color: "var(--color-label-alternative)",
+      marginBottom: 10
+    }
+  }, "\uC774\uB7F0 \uC5C5\uBB34\uC5D0 \uC501\uB2C8\uB2E4"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 5
+    }
+  }, ["기획", "일정 관리", "보고서"].map((t, i) => /*#__PURE__*/React.createElement("span", {
+    key: i,
+    style: {
+      fontSize: 10,
+      fontWeight: 600,
+      color: "var(--color-primary-heavy)",
+      background: "var(--color-primary-tint)",
+      padding: "3px 9px",
+      borderRadius: 100
+    }
+  }, t)))));
+}
+function HeroVisualDiagnosis() {
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "ai-panel",
+    style: {
+      position: "absolute",
+      top: 40,
+      left: "50%",
+      transform: "translateX(-50%)",
+      width: 364,
+      zIndex: 1,
+      boxShadow: "0 30px 70px rgba(3,7,18,0.14)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ai-panel-inner"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 11,
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 38,
+      height: 38,
+      borderRadius: 11,
+      background: "linear-gradient(135deg, #6366f1, #2dd4bf)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 18,
+      color: "#fff"
+    }
+  }, "\uD83D\uDCCA"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      fontWeight: 800,
+      color: "var(--color-label-strong)",
+      letterSpacing: -0.3
+    }
+  }, "AI \uC131\uC219\uB3C4 \uC9C4\uB2E8"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: "var(--color-label-alternative)"
+    }
+  }, "20\uBB38\uD56D \xB7 \uC57D 3\uBD84 \uC18C\uC694")), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 10,
+      fontWeight: 700,
+      color: "var(--color-label-assistive)",
+      background: "var(--color-fill-normal)",
+      padding: "4px 9px",
+      borderRadius: 100
+    }
+  }, "\uC608\uC2DC")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 18
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      marginBottom: 7
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      color: "var(--color-label-alternative)"
+    }
+  }, "\uC9C4\uB2E8 \uC810\uC218"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      fontWeight: 800,
+      color: "var(--color-primary-heavy)",
+      fontVariantNumeric: "tabular-nums"
+    }
+  }, "34 / 80\uC810")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "relative",
+      height: 8,
+      borderRadius: 100,
+      background: "var(--color-fill-normal)",
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "skill-fill",
+    style: {
+      width: "42%",
+      height: "100%",
+      borderRadius: 100,
+      background: "linear-gradient(90deg, #6366f1, var(--color-primary-normal))"
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 7
+    }
+  }, MATURITY_LEVELS.map(lv => {
+    const on = lv.lv === 2;
+    return /*#__PURE__*/React.createElement("div", {
+      key: lv.lv,
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        padding: "9px 12px",
+        borderRadius: 10,
+        background: on ? "var(--color-primary-tint)" : "var(--color-bg-alternative)",
+        border: "1px solid " + (on ? "var(--color-primary-normal)" : "var(--color-line-alternative)")
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        width: 20,
+        height: 20,
+        borderRadius: 6,
+        flexShrink: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: 10,
+        fontWeight: 800,
+        color: on ? "#fff" : "var(--color-label-assistive)",
+        background: on ? "var(--color-primary-normal)" : "var(--color-fill-normal)"
+      }
+    }, lv.lv), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 12,
+        fontWeight: on ? 800 : 600,
+        color: on ? "var(--color-primary-heavy)" : "var(--color-label-neutral)"
+      }
+    }, lv.name), /*#__PURE__*/React.createElement("span", {
+      style: {
+        marginLeft: "auto",
+        fontSize: 11,
+        fontWeight: 700,
+        color: on ? "var(--color-primary-heavy)" : "var(--color-label-assistive)"
+      }
+    }, lv.hours));
+  })))), /*#__PURE__*/React.createElement("div", {
+    className: "hero-float-card card-2",
+    style: {
+      top: 0,
+      right: -10,
+      width: 172
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 600,
+      color: "var(--color-label-alternative)",
+      marginBottom: 6
+    }
+  }, "\uC18C\uC694 \uC2DC\uAC04"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "baseline",
+      gap: 5
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 30,
+      fontWeight: 800,
+      color: "var(--color-primary-heavy)",
+      letterSpacing: -1
+    }
+  }, "3"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      fontWeight: 700,
+      color: "var(--color-label-neutral)"
+    }
+  }, "\uBD84")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: "var(--color-label-assistive)",
+      marginTop: 2
+    }
+  }, "\uBB38\uD56D 20\uAC1C \xB7 \uB85C\uADF8\uC778 \uBD88\uD544\uC694")), /*#__PURE__*/React.createElement("div", {
+    className: "hero-float-card card-3",
+    style: {
+      bottom: 16,
+      left: -18,
+      width: 244
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 32,
+      height: 32,
+      borderRadius: 10,
+      background: "var(--color-primary-tint)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 16
+    }
+  }, "\uD83D\uDDC2\uFE0F"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 700,
+      color: "var(--color-label-strong)"
+    }
+  }, "\uB2E8\uACC4\uBCC4 \uCEE4\uB9AC\uD058\uB7FC \uC790\uB3D9 \uB9E4\uCE6D"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: "var(--color-label-alternative)"
+    }
+  }, "6H \xB7 12H \xB7 18H \xB7 24H \uACFC\uC815")))));
+}
+const HERO_VISUALS = {
+  brand: HeroVisualBrand,
+  resource: HeroVisualResource,
+  diagnosis: HeroVisualDiagnosis
+};
+
 /* === 접기/펼치기 토글 ===
    순수 <details>라 JS 없이 동작하고, 접힌 내용도 HTML에 남아 검색엔진이 읽는다 */
 function Toggle({
@@ -1621,19 +2279,23 @@ function HanbitB2BPage() {
         section[id] { scroll-margin-top: 76px; }
 
         /* === 히어로 롤링 ===
-           슬라이드를 같은 grid 셀에 겹쳐 쌓아, 높이는 가장 긴 슬라이드 기준으로 고정된다.
-           덕분에 넘어갈 때 아래 숫자·도트가 흔들리지 않고, 접힌 슬라이드 문구도 HTML에 남는다. */
-        .hero-stage { display: flex; align-items: center; gap: 48px; width: 100%; }
-        .hero-slides { flex: 1; min-width: 0; display: grid; }
-        .hero-slide {
-          grid-area: 1 / 1; align-self: start; opacity: 0; visibility: hidden; pointer-events: none;
-          /* 겁쳐서 동시에 페이드하면 글자가 겹쳐 보이므로,
-             나가는 슬라이드가 먼저 사라진 뒤에 들어오는 슬라이드가 나타난다 */
-          transition: opacity .22s ease, visibility 0s linear .22s;
+           슬라이드를 가로로 이어 붙여 트랙째 밀어낸다. 슬라이드마다 우측 비주얼도 함께 교체된다.
+           트랙 높이는 가장 긴 슬라이드 기준으로 고정돼 하단 숫자·도트가 흔들리지 않는다. */
+        .hero-viewport { position: relative; z-index: 3; width: 100%; overflow: hidden; }
+        .hero-track {
+          display: flex; width: 100%;
+          transition: transform .62s cubic-bezier(.72, 0, .18, 1);
+          will-change: transform;
         }
-        .hero-slide.on {
-          opacity: 1; visibility: visible; pointer-events: auto;
-          transition: opacity .32s ease .22s, visibility 0s linear .22s;
+        .hero-pane { flex: 0 0 100%; min-width: 0; }
+        .hero-row {
+          display: flex; align-items: center; gap: 48px;
+          max-width: 1200px; margin: 0 auto; padding: 76px 20px 0; width: 100%;
+        }
+        .hero-copy { flex: 1; min-width: 0; }
+        .hero-foot {
+          position: relative; z-index: 3;
+          max-width: 1200px; margin: 0 auto; padding: 0 20px 72px; width: 100%;
         }
         .hero-stats { display: flex; gap: 0; width: 100%; max-width: 480px; margin-top: 44px; }
         .hero-dots { display: flex; gap: 8px; margin-top: 30px; }
@@ -1643,19 +2305,23 @@ function HanbitB2BPage() {
         }
         .hero-dot:hover { background: rgba(255,255,255,0.45); }
         .hero-dot.on { width: 26px; border-radius: 4px; background: var(--ink-emerald); }
+        @media (min-width: 992px) { .hero-row { padding: 92px 20px 0; } }
+        @media (prefers-reduced-motion: reduce) { .hero-track { transition: none; } }
         @media (max-width: 680px) {
           /* 배지~도트가 첫 화면에 다 들어오도록 세로를 압축한다 */
-          .hero-inner { padding: 40px 20px 44px; }
-          .hero-slide > div:first-child { margin-bottom: 18px !important; }
-          .hero-slide .hero-h1 { margin-bottom: 14px !important; }
-          .hero-slide p { font-size: 15.5px !important; line-height: 1.6 !important; margin-bottom: 26px !important; }
-          .hero-slide .cta-primary,
-          .hero-slide .cta-secondary { width: 100%; font-size: 16px !important; padding: 15px 20px !important; }
-          .hero-slide .fade-up-d3 { gap: 10px !important; }
+          /* 상단 고정 헤더(61px) 아래로 배지가 내려오도록 */
+          .hero-row { padding: 84px 20px 0; }
+          .hero-foot { padding: 0 20px 44px; }
+          .hero-copy > div:first-child { margin-bottom: 18px !important; }
+          .hero-copy .hero-h1 { margin-bottom: 14px !important; }
+          .hero-copy p { font-size: 15.5px !important; line-height: 1.6 !important; margin-bottom: 26px !important; }
+          .hero-copy .cta-primary,
+          .hero-copy .cta-secondary { width: 100%; font-size: 16px !important; padding: 15px 20px !important; }
+          .hero-ctas { gap: 10px !important; }
           .hero-stats { margin-top: 28px; max-width: none; }
           .hero-stats > div { padding: 0 4px !important; }
           .hero-stats > div > div:first-child { font-size: 25px !important; }
-          /* '제품 경력'이 두 줄로 쪼개지지 않게 */
+          /* '검증된 콘텐츠'가 두 줄로 쪼개지지 않게 */
           .hero-stats > div > div:last-child { font-size: 11px !important; white-space: nowrap; }
           .hero-dots { margin-top: 20px; }
         }
@@ -1755,7 +2421,7 @@ function HanbitB2BPage() {
         .hb-apps a:hover { opacity: 0.82; }
         /* === HERO === */
         .hero-section {
-          min-height: auto; display: flex; align-items: center;
+          min-height: auto; display: block;
           background: var(--ink-grad);
           position: relative; overflow: hidden;
         }
@@ -1785,15 +2451,8 @@ function HanbitB2BPage() {
           -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 0%, transparent 78%);
           mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 0%, transparent 78%);
         }
-        .hero-inner {
-          display: flex; flex-direction: column; align-items: flex-start; gap: 0;
-          max-width: 1200px; margin: 0 auto; padding: 76px 20px 72px; width: 100%;
-          position: relative; z-index: 3;
-        }
-        .hero-text { flex: 1; min-width: 0; }
         .hero-visual { flex: 0 0 440px; position: relative; display: none; }
         @media (min-width: 992px) { .hero-visual { display: block; } }
-        @media (min-width: 992px) { .hero-inner { padding: 92px 20px 84px; } }
 
         /* floating cards in hero visual */
         .hero-float-card {
@@ -2280,9 +2939,7 @@ function HanbitB2BPage() {
   }), /*#__PURE__*/React.createElement("div", {
     className: "hero-aurora a3"
   }), /*#__PURE__*/React.createElement("div", {
-    className: "hero-inner"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "hero-stage",
+    className: "hero-viewport",
     onTouchStart: e => {
       heroTouch.current = e.touches[0].clientX;
       pauseHero();
@@ -2302,15 +2959,26 @@ function HanbitB2BPage() {
       if (matchMedia('(hover: hover)').matches) setHeroPaused(false);
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "hero-slides"
+    className: "hero-track",
+    style: {
+      transform: 'translateX(-' + heroIdx * 100 + '%)'
+    }
   }, HERO_SLIDES.map((sl, si) => {
     const H = si === 0 ? 'h1' : 'div';
+    const Visual = HERO_VISUALS[sl.visual];
+    const off = si !== heroIdx;
     return /*#__PURE__*/React.createElement("div", {
       key: sl.key,
-      className: 'hero-slide' + (si === heroIdx ? ' on' : ''),
-      "aria-hidden": si !== heroIdx
+      className: "hero-pane",
+      "aria-hidden": off,
+      style: {
+        pointerEvents: off ? 'none' : 'auto'
+      }
     }, /*#__PURE__*/React.createElement("div", {
-      className: "fade-up",
+      className: "hero-row"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "hero-copy"
+    }, /*#__PURE__*/React.createElement("div", {
       style: {
         display: "inline-flex",
         alignItems: "center",
@@ -2333,7 +3001,7 @@ function HanbitB2BPage() {
         fontWeight: 700
       }
     }, sl.badge)), /*#__PURE__*/React.createElement(H, {
-      className: "fade-up fade-up-d1 hero-h1",
+      className: "hero-h1",
       style: {
         fontWeight: 800,
         color: "var(--ink-label)",
@@ -2342,7 +3010,6 @@ function HanbitB2BPage() {
         marginBottom: 20
       }
     }, sl.h1.map(heroLine)), /*#__PURE__*/React.createElement("p", {
-      className: "fade-up fade-up-d2",
       style: {
         fontSize: 18,
         color: "var(--ink-dim)",
@@ -2353,7 +3020,7 @@ function HanbitB2BPage() {
     }, sl.desc.map((d, di) => /*#__PURE__*/React.createElement(React.Fragment, {
       key: di
     }, di > 0 && /*#__PURE__*/React.createElement("br", null), d))), /*#__PURE__*/React.createElement("div", {
-      className: "fade-up fade-up-d3",
+      className: "hero-ctas",
       style: {
         display: "flex",
         gap: 16,
@@ -2362,6 +3029,7 @@ function HanbitB2BPage() {
     }, /*#__PURE__*/React.createElement("button", {
       className: "cta-primary",
       "data-track": sl.primary.track,
+      tabIndex: off ? -1 : 0,
       onClick: () => runHeroAct(sl, sl.primary),
       style: {
         fontSize: 17,
@@ -2370,249 +3038,18 @@ function HanbitB2BPage() {
     }, sl.primary.label), /*#__PURE__*/React.createElement("button", {
       className: "cta-secondary",
       "data-track": sl.secondary.track,
+      tabIndex: off ? -1 : 0,
       onClick: () => runHeroAct(sl, sl.secondary)
-    }, sl.secondary.label)));
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "hero-visual",
-    style: {
-      height: 480,
-      position: "relative"
-    }
+    }, sl.secondary.label))), /*#__PURE__*/React.createElement("div", {
+      className: "hero-visual",
+      style: {
+        height: 480,
+        position: "relative"
+      }
+    }, /*#__PURE__*/React.createElement(Visual, null))));
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "hero-foot"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "ai-panel",
-    style: {
-      position: "absolute",
-      top: 44,
-      left: "50%",
-      transform: "translateX(-50%)",
-      width: 364,
-      zIndex: 1,
-      boxShadow: "0 30px 70px rgba(3,7,18,0.14)"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "ai-panel-inner"
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "center",
-      gap: 11,
-      marginBottom: 18
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: 38,
-      height: 38,
-      borderRadius: 11,
-      background: "linear-gradient(135deg, var(--color-primary-normal), #2bc6ff)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontSize: 19,
-      color: "#fff"
-    }
-  }, "\u2726"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      fontWeight: 800,
-      color: "var(--color-label-strong)",
-      letterSpacing: -0.3
-    }
-  }, "AI \uB9DE\uCDA4 \uB7EC\uB2DD \uD2B8\uB799"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      color: "var(--color-label-alternative)"
-    }
-  }, "\uC9C1\uBB34\xB7\uC218\uC900\uBCC4 \uC790\uB3D9 \uC124\uACC4")), /*#__PURE__*/React.createElement("span", {
-    style: {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: 5,
-      fontSize: 10,
-      fontWeight: 700,
-      color: "var(--color-primary-heavy)",
-      background: "var(--color-primary-tint)",
-      padding: "4px 9px",
-      borderRadius: 100
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "pulse-dot",
-    style: {
-      width: 6,
-      height: 6
-    }
-  }), "LIVE")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 13,
-      marginBottom: 18
-    }
-  }, [{
-    n: "데이터 분석",
-    v: 78
-  }, {
-    n: "머신러닝",
-    v: 62
-  }, {
-    n: "클라우드 인프라",
-    v: 45
-  }].map((sk, i) => /*#__PURE__*/React.createElement("div", {
-    key: i
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      justifyContent: "space-between",
-      marginBottom: 6
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 12,
-      fontWeight: 600,
-      color: "var(--color-label-neutral)"
-    }
-  }, sk.n), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 12,
-      fontWeight: 700,
-      color: "var(--color-primary-heavy)"
-    }
-  }, sk.v, "%")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      height: 7,
-      borderRadius: 100,
-      background: "var(--color-fill-normal)",
-      overflow: "hidden"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "skill-fill",
-    style: {
-      width: sk.v + "%",
-      height: "100%",
-      borderRadius: 100,
-      background: "linear-gradient(90deg, var(--color-primary-normal), #2bc6ff)"
-    }
-  }))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      borderTop: "1px solid var(--color-line-alternative)",
-      paddingTop: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      fontWeight: 600,
-      color: "var(--color-label-alternative)",
-      marginBottom: 10
-    }
-  }, "\uC6D4\uAC04 \uD559\uC2B5 \uD65C\uB3D9"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "flex-end",
-      gap: 7,
-      height: 44
-    }
-  }, [40, 56, 48, 72, 65, 88, 80].map((h, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      flex: 1,
-      height: h + "%",
-      borderRadius: 4,
-      background: i >= 5 ? "var(--color-primary-normal)" : "var(--color-primary-soft)"
-    }
-  })))))), /*#__PURE__*/React.createElement("div", {
-    className: "hero-float-card card-2",
-    style: {
-      top: 0,
-      right: -12,
-      width: 178
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      fontWeight: 600,
-      color: "var(--color-label-alternative)",
-      marginBottom: 8
-    }
-  }, "\uD3C9\uADE0 \uC774\uC218\uC728"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "baseline",
-      gap: 6
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 30,
-      fontWeight: 800,
-      color: "var(--color-primary-heavy)",
-      letterSpacing: -1
-    }
-  }, "94%"), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 11,
-      fontWeight: 700,
-      color: "var(--color-status-positive)"
-    }
-  }, "\u25B2 22%p")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      color: "var(--color-label-assistive)",
-      marginTop: 2
-    }
-  }, "\uC5C5\uACC4 \uD3C9\uADE0 \uB300\uBE44")), /*#__PURE__*/React.createElement("div", {
-    className: "hero-float-card card-3",
-    style: {
-      bottom: 24,
-      left: -16,
-      width: 226
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "center",
-      gap: 11,
-      marginBottom: 11
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: 34,
-      height: 34,
-      borderRadius: 10,
-      background: "var(--color-primary-tint)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontSize: 17
-    }
-  }, "\uD83D\uDCDA"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      fontWeight: 700,
-      color: "var(--color-label-strong)"
-    }
-  }, "\uB3C4\uC11C+\uC601\uC0C1 \uD1B5\uD569 \uD559\uC2B5"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      color: "var(--color-label-alternative)"
-    }
-  }, "\uC5C5\uACC4 \uC720\uC77C \xB7 O'Reilly \xB7 Packt"))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 5
-    }
-  }, ["Python", "AI", "Cloud"].map((t, i) => /*#__PURE__*/React.createElement("span", {
-    key: i,
-    style: {
-      fontSize: 10,
-      fontWeight: 600,
-      color: "var(--color-primary-heavy)",
-      background: "var(--color-primary-tint)",
-      padding: "3px 9px",
-      borderRadius: 100
-    }
-  }, t)))))), /*#__PURE__*/React.createElement("div", {
     className: "fade-up fade-up-d4 hero-stats"
   }, stats.map((s, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
