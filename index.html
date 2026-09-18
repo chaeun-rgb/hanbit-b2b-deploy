@@ -162,6 +162,7 @@ window.__DOWNLOAD_COURSES_DATA__ = [{"label":"AI 활용","desc":"실무자·비�
 window.__DOWNLOAD_PROMO_CONFIG__ = {"slots":[{"id":"hero-banner","type":"full-banner","active":true,"title":"IT 프로젝트관리 AI 프롬프트 모음집 무료 다운로드","subtitle":"프로젝트 기획·일정 관리·보고서 작성까지 실무에 바로 쓰는 AI 프롬프트 25선","buttonText":"무료 다운로드","bgGradient":"linear-gradient(135deg, #080c14 0%, #0d9488 100%)","accentEmoji":"📥","trackLabel":"IT 프롬프트","action":{"type":"popup","resourceName":"IT프로젝트관리 프롬프트 모음집","resourceDesc":"프로젝트 기획·일정 관리·보고서 작성에 바로 쓰는 AI 프롬프트 PDF (25페이지)"}},{"id":"content-cards","type":"content-card","active":true,"cards":[{"title":"PM을 위한 AI 프롬프트 모음집","desc":"기획·분석·회의록·PRD 작성까지, PM 실무 전 과정에 바로 쓸 수 있는 프롬프트 모음","tag":"NEW","emoji":"🗂️","buttonText":"자료 받기","trackLabel":"PM 프롬프트","action":{"type":"popup","resourceName":"PM을 위한 프롬프트 모음집","resourceDesc":"PM 실무에 바로 활용하는 AI 프롬프트 모음 PDF (24페이지)"}},{"title":"AI 시대 인과추론 실무 가이드","desc":"데이터 기반 의사결정의 핵심, 인과추론을 실무자 눈높이에서 풀어낸 가이드","tag":"HOT","emoji":"🧠","buttonText":"자료 받기","trackLabel":"AI 인과추론 실무","action":{"type":"popup","resourceName":"AI 시대 인과추론 실무 가이드","resourceDesc":"데이터로 더 나은 결정을 내리는 인과추론 실무 가이드 PDF (115페이지)"}}]},{"id":"cta-banner","type":"compact-cta","active":false,"title":"기업교육 담당자를 위한 AI 활용 가이드를 받아보세요","subtitle":"교육 기획부터 성과 측정까지, 실무에 바로 쓰는 기업교육 AI 활용법","buttonText":"무료 자료 신청","action":{"type":"popup","resourceName":"기업교육 AI 활용 가이드","resourceDesc":"기업교육 담당자를 위한 AI 도구 활용 실무 가이드"}}]};
 </script>
 <script>
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
   useState,
   useEffect,
@@ -2157,6 +2158,15 @@ function HanbitB2BPage() {
     const t = setInterval(() => setHeroIdx(i => (i + 1) % HERO_SLIDES.length), 6000);
     return () => clearInterval(t);
   }, [heroPaused]);
+
+  // 버튼·도트 위에서만 멈춘다. 히어로 전체에 걸면 커서가 늘 그 위라 영영 안 넘어간다.
+  const heroHover = matchMedia('(hover: hover)').matches ? {
+    onMouseEnter: () => {
+      clearTimeout(heroResume.current);
+      setHeroPaused(true);
+    },
+    onMouseLeave: () => setHeroPaused(false)
+  } : {};
   const runHeroAct = (sl, btn) => {
     const a = btn.act;
     if (typeof gtag === 'function') gtag('event', btn.track, {
@@ -2948,15 +2958,6 @@ function HanbitB2BPage() {
       const dx = e.changedTouches[0].clientX - (heroTouch.current || 0);
       if (Math.abs(dx) > 45) goHero(heroIdx + (dx < 0 ? 1 : -1));
       heroTouch.current = null;
-    },
-    onMouseEnter: () => {
-      if (matchMedia('(hover: hover)').matches) {
-        clearTimeout(heroResume.current);
-        setHeroPaused(true);
-      }
-    },
-    onMouseLeave: () => {
-      if (matchMedia('(hover: hover)').matches) setHeroPaused(false);
     }
   }, /*#__PURE__*/React.createElement("div", {
     className: "hero-track",
@@ -3019,14 +3020,15 @@ function HanbitB2BPage() {
       }
     }, sl.desc.map((d, di) => /*#__PURE__*/React.createElement(React.Fragment, {
       key: di
-    }, di > 0 && /*#__PURE__*/React.createElement("br", null), d))), /*#__PURE__*/React.createElement("div", {
-      className: "hero-ctas",
+    }, di > 0 && /*#__PURE__*/React.createElement("br", null), d))), /*#__PURE__*/React.createElement("div", _extends({
+      className: "hero-ctas"
+    }, heroHover, {
       style: {
         display: "flex",
         gap: 16,
         flexWrap: "wrap"
       }
-    }, /*#__PURE__*/React.createElement("button", {
+    }), /*#__PURE__*/React.createElement("button", {
       className: "cta-primary",
       "data-track": sl.primary.track,
       tabIndex: off ? -1 : 0,
@@ -3076,9 +3078,9 @@ function HanbitB2BPage() {
       color: "var(--ink-faint)",
       marginTop: 4
     }
-  }, s.label)))), /*#__PURE__*/React.createElement("div", {
+  }, s.label)))), /*#__PURE__*/React.createElement("div", _extends({
     className: "hero-dots"
-  }, HERO_SLIDES.map((sl, i) => /*#__PURE__*/React.createElement("button", {
+  }, heroHover), HERO_SLIDES.map((sl, i) => /*#__PURE__*/React.createElement("button", {
     key: sl.key,
     className: 'hero-dot' + (i === heroIdx ? ' on' : ''),
     "aria-label": i + 1 + '번 슬라이드',

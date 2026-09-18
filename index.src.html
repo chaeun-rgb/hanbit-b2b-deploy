@@ -997,6 +997,12 @@ function HanbitB2BPage() {
     return () => clearInterval(t);
   }, [heroPaused]);
 
+  // 버튼·도트 위에서만 멈춘다. 히어로 전체에 걸면 커서가 늘 그 위라 영영 안 넘어간다.
+  const heroHover = matchMedia('(hover: hover)').matches ? {
+    onMouseEnter: () => { clearTimeout(heroResume.current); setHeroPaused(true); },
+    onMouseLeave: () => setHeroPaused(false),
+  } : {};
+
   const runHeroAct = (sl, btn) => {
     const a = btn.act;
     if (typeof gtag === 'function') gtag('event', btn.track, { slide: sl.key });
@@ -1755,8 +1761,7 @@ function HanbitB2BPage() {
                if (Math.abs(dx) > 45) goHero(heroIdx + (dx < 0 ? 1 : -1));
                heroTouch.current = null;
              }}
-             onMouseEnter={() => { if (matchMedia('(hover: hover)').matches) { clearTimeout(heroResume.current); setHeroPaused(true); } }}
-             onMouseLeave={() => { if (matchMedia('(hover: hover)').matches) setHeroPaused(false); }}>
+>
           <div className="hero-track" style={{ transform: 'translateX(-' + (heroIdx * 100) + '%)' }}>
             {HERO_SLIDES.map((sl, si) => {
               const H = si === 0 ? 'h1' : 'div';
@@ -1777,7 +1782,7 @@ function HanbitB2BPage() {
                     <p style={{ fontSize: 18, color: "var(--ink-dim)", lineHeight: 1.7, marginBottom: 36, maxWidth: 520 }}>
                       {sl.desc.map((d, di) => <React.Fragment key={di}>{di > 0 && <br/>}{d}</React.Fragment>)}
                     </p>
-                    <div className="hero-ctas" style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+                    <div className="hero-ctas" {...heroHover} style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
                       <button className="cta-primary" data-track={sl.primary.track} tabIndex={off ? -1 : 0}
                               onClick={() => runHeroAct(sl, sl.primary)}
                               style={{ fontSize: 17, padding: "18px 44px" }}>{sl.primary.label}</button>
@@ -1806,7 +1811,7 @@ function HanbitB2BPage() {
               </div>
             ))}
           </div>
-          <div className="hero-dots">
+          <div className="hero-dots" {...heroHover}>
             {HERO_SLIDES.map((sl, i) => (
               <button key={sl.key} className={'hero-dot' + (i === heroIdx ? ' on' : '')}
                       aria-label={(i + 1) + '번 슬라이드'} aria-current={i === heroIdx}
