@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+# 네이버 · 다음 크롤러 명시 허용
+User-agent: Yeti
+Allow: /
+
+User-agent: Daum
+Allow: /
+
+Sitemap: https://b2b.hanbit.co.kr/sitemap.xml
