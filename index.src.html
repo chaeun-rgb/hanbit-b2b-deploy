@@ -912,9 +912,22 @@ function ConsentBox({ checked, onChange, items, purpose }) {
   );
 }
 
+/* === 직무 선택지 ===
+   리드 질을 가르는 건 회사 규모보다 '누가 신청했나'다. HRD 담당자와 현업 개발자는
+   후속 제안이 완전히 다르다. 두 폼 모두 같은 목록을 쓴다. */
+const JOB_ROLES = [
+  'HRD · 교육 담당',
+  '개발 · 엔지니어링',
+  '기획 · PM',
+  '데이터 · AI',
+  '마케팅 · 영업',
+  '경영 · 임원',
+  '기타',
+];
+
 /* === 리드 캡처 모달 === */
 function LeadCaptureModal({ config, onClose }) {
-  const [lead, setLead] = useState({ company: '', name: '', email: '' });
+  const [lead, setLead] = useState({ company: '', name: '', email: '', role: '' });
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -933,7 +946,9 @@ function LeadCaptureModal({ config, onClose }) {
       name: lead.name,
       contact: lead.email,
       interest: config.resourceName || '-',
-      headcount: '-', timing: '-', message: '-',
+      headcount: '-', timing: '-',
+      // GAS에 직무 전용 컬럼이 아직 없어 '추가 문의사항' 칸에 실어 보낸다
+      message: lead.role ? '직무: ' + lead.role : '-',
     });
     fetch(`${GAS_URL}?${params.toString()}`, { mode: 'no-cors' })
       .then(() => {
@@ -974,10 +989,19 @@ function LeadCaptureModal({ config, onClose }) {
                   <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-label-neutral)', display: 'block', marginBottom: 6 }}>이메일 *</label>
                   <input className="lead-modal-input" type="email" placeholder="email@company.com" value={lead.email} onChange={e => setLead({...lead, email: e.target.value})} />
                 </div>
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-label-neutral)', display: 'block', marginBottom: 6 }}>
+                    직무 <span style={{ fontWeight: 400, color: 'var(--color-label-assistive)' }}>(선택)</span>
+                  </label>
+                  <select className="lead-modal-input" value={lead.role} onChange={e => setLead({...lead, role: e.target.value})}>
+                    <option value="">선택하지 않음</option>
+                    {JOB_ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+                  </select>
+                </div>
               </div>
               <ConsentBox
                 checked={agreed} onChange={setAgreed}
-                items="회사명, 담당자명, 이메일"
+                items="회사명, 담당자명, 이메일, 직무(선택)"
                 purpose="신청 자료 발송 및 기업교육 상담 안내" />
               <button className="lead-modal-submit" disabled={!canSubmit || submitting} onClick={handleSubmit}>
                 {submitting ? '처리 중...' : '무료 자료 받기'}
@@ -1008,7 +1032,7 @@ function LeadCaptureModal({ config, onClose }) {
 function HanbitB2BPage() {
   const [activeTab, setActiveTab] = useState("비개발 직군");
   const [openFaq, setOpenFaq] = useState(null);
-  const [formData, setFormData] = useState({ company: "", name: "", email: "", phone: "", interest: "AI/데이터", headcount: "", timing: "", message: "" });
+  const [formData, setFormData] = useState({ company: "", name: "", email: "", phone: "", role: "", interest: "", headcount: "", timing: "", message: "" });
   const [formState, setFormState] = useState("idle"); // idle | submitting | success | error
   const [scrolled, setScrolled] = useState(false);
   const [promoSlots, setPromoSlots] = useState([]);
@@ -1115,7 +1139,8 @@ function HanbitB2BPage() {
       interest: formData.interest || '-',
       headcount: formData.headcount || '-',
       timing: formData.timing || '-',
-      message: formData.message || '-',
+      // GAS에 직무 전용 컬럼이 아직 없어 '추가 문의사항' 앞에 붙여 보낸다
+      message: [formData.role && '직무: ' + formData.role, formData.message].filter(Boolean).join('\n') || '-',
     });
     fetch(`${GAS_URL}?${params.toString()}`, { mode: 'no-cors' })
       .then(() => {
@@ -1231,6 +1256,35 @@ function HanbitB2BPage() {
           /* '검증된 콘텐츠'가 두 줄로 쪼개지지 않게 */
           .hero-stats > div > div:last-child { font-size: 11px !important; white-space: nowrap; }
           .hero-dots { margin: 0 auto; }
+        }
+
+        /* === 폼 안의 '선택' 접힘 영역 === */
+        .form-more {
+          border: 1px dashed var(--color-line-normal);
+          border-radius: 12px; margin-bottom: 24px; background: var(--color-bg-alternative);
+        }
+        .form-more-sum {
+          list-style: none; cursor: pointer; user-select: none;
+          display: flex; align-items: center; gap: 9px;
+          padding: 15px 18px; font-size: 14px; font-weight: 600;
+          color: var(--color-label-neutral); transition: color .15s;
+        }
+        .form-more-sum::-webkit-details-marker { display: none; }
+        .form-more-sum:hover { color: var(--color-primary-heavy); }
+        .form-more-ico {
+          color: var(--color-primary-normal); font-size: 12px;
+          transition: transform .2s ease; flex-shrink: 0;
+        }
+        .form-more[open] .form-more-ico { transform: rotate(90deg); }
+        .form-more-tag {
+          margin-left: auto; font-size: 11.5px; font-weight: 700;
+          color: var(--color-label-assistive); background: var(--color-fill-normal);
+          padding: 3px 9px; border-radius: 100px;
+        }
+        .form-more-body { padding: 2px 18px 4px; }
+        @media (max-width: 680px) {
+          .form-more-sum { padding: 14px 14px; font-size: 13.5px; }
+          .form-more-body { padding: 2px 14px 4px; }
         }
 
         /* === 접기/펼치기 토글 === */
@@ -2698,10 +2752,27 @@ function HanbitB2BPage() {
                   </div>
                 </div>
                 {contactError && <p style={{ fontSize: 13, color: "#dc2626", marginBottom: 16, marginTop: -8 }}>{contactError}</p>}
+                {/* 여기부터는 선택 — 8칸을 다 보여주면 시작조차 안 한다.
+                    접어두되 내용은 그대로 두고, 펼치면 더 정확한 제안을 받을 수 있게 한다. */}
+                <details className="form-more">
+                  <summary className="form-more-sum">
+                    <span className="form-more-ico" aria-hidden="true">▸</span>
+                    더 정확한 제안을 받고 싶다면
+                    <span className="form-more-tag">선택</span>
+                  </summary>
+                  <div className="form-more-body">
                 <div className="form-grid" style={{ marginBottom: 20 }}>
+                  <div>
+                    <label style={{ fontSize: 13, fontWeight: 600, color: "var(--color-label-neutral)", display: "block", marginBottom: 8 }}>직무</label>
+                    <select className="form-input" value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})}>
+                      <option value="">선택해주세요</option>
+                      {JOB_ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                  </div>
                   <div>
                     <label style={{ fontSize: 13, fontWeight: 600, color: "var(--color-label-neutral)", display: "block", marginBottom: 8 }}>관심 교육 분야</label>
                     <select className="form-input" value={formData.interest} onChange={e => setFormData({...formData, interest: e.target.value})}>
+                      <option value="">선택해주세요</option>
                       <option value="AI/데이터">AI / 데이터</option>
                       <option value="바이브코딩/자동화">바이브 코딩 / 업무 자동화</option>
                       <option value="개발/프로그래밍">개발 / 프로그래밍</option>
@@ -2739,9 +2810,11 @@ function HanbitB2BPage() {
                   <label style={{ fontSize: 13, fontWeight: 600, color: "var(--color-label-neutral)", display: "block", marginBottom: 8 }}>추가 문의사항</label>
                   <textarea className="form-input" placeholder="교육 목적, 현재 조직 상황, 특별 요청사항 등을 자유롭게 적어주세요." rows={3} value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})} style={{ resize: "vertical", lineHeight: 1.6 }} />
                 </div>
+                  </div>
+                </details>
                 <ConsentBox
                   checked={contactAgreed} onChange={setContactAgreed}
-                  items="회사명, 담당자명, 이메일 또는 전화번호, 문의 내용"
+                  items="회사명, 담당자명, 이메일 또는 전화번호, 직무·문의 내용(선택)"
                   purpose="기업교육 상담 및 제안 안내" />
                 <button
                   className="cta-primary"

@@ -2138,6 +2138,11 @@ function ConsentBox({
   }, "\uAC1C\uC778\uC815\uBCF4\uCC98\uB9AC\uBC29\uCE68"))));
 }
 
+/* === 직무 선택지 ===
+   리드 질을 가르는 건 회사 규모보다 '누가 신청했나'다. HRD 담당자와 현업 개발자는
+   후속 제안이 완전히 다르다. 두 폼 모두 같은 목록을 쓴다. */
+const JOB_ROLES = ['HRD · 교육 담당', '개발 · 엔지니어링', '기획 · PM', '데이터 · AI', '마케팅 · 영업', '경영 · 임원', '기타'];
+
 /* === 리드 캡처 모달 === */
 function LeadCaptureModal({
   config,
@@ -2146,7 +2151,8 @@ function LeadCaptureModal({
   const [lead, setLead] = useState({
     company: '',
     name: '',
-    email: ''
+    email: '',
+    role: ''
   });
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -2167,7 +2173,8 @@ function LeadCaptureModal({
       interest: config.resourceName || '-',
       headcount: '-',
       timing: '-',
-      message: '-'
+      // GAS에 직무 전용 컬럼이 아직 없어 '추가 문의사항' 칸에 실어 보낸다
+      message: lead.role ? '직무: ' + lead.role : '-'
     });
     fetch(`${GAS_URL}?${params.toString()}`, {
       mode: 'no-cors'
@@ -2272,10 +2279,35 @@ function LeadCaptureModal({
       ...lead,
       email: e.target.value
     })
-  }))), /*#__PURE__*/React.createElement(ConsentBox, {
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: 13,
+      fontWeight: 600,
+      color: 'var(--color-label-neutral)',
+      display: 'block',
+      marginBottom: 6
+    }
+  }, "\uC9C1\uBB34 ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontWeight: 400,
+      color: 'var(--color-label-assistive)'
+    }
+  }, "(\uC120\uD0DD)")), /*#__PURE__*/React.createElement("select", {
+    className: "lead-modal-input",
+    value: lead.role,
+    onChange: e => setLead({
+      ...lead,
+      role: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "\uC120\uD0DD\uD558\uC9C0 \uC54A\uC74C"), JOB_ROLES.map(r => /*#__PURE__*/React.createElement("option", {
+    key: r,
+    value: r
+  }, r))))), /*#__PURE__*/React.createElement(ConsentBox, {
     checked: agreed,
     onChange: setAgreed,
-    items: "\uD68C\uC0AC\uBA85, \uB2F4\uB2F9\uC790\uBA85, \uC774\uBA54\uC77C",
+    items: "\uD68C\uC0AC\uBA85, \uB2F4\uB2F9\uC790\uBA85, \uC774\uBA54\uC77C, \uC9C1\uBB34(\uC120\uD0DD)",
     purpose: "\uC2E0\uCCAD \uC790\uB8CC \uBC1C\uC1A1 \uBC0F \uAE30\uC5C5\uAD50\uC721 \uC0C1\uB2F4 \uC548\uB0B4"
   }), /*#__PURE__*/React.createElement("button", {
     className: "lead-modal-submit",
@@ -2322,7 +2354,8 @@ function HanbitB2BPage() {
     name: "",
     email: "",
     phone: "",
-    interest: "AI/데이터",
+    role: "",
+    interest: "",
     headcount: "",
     timing: "",
     message: ""
@@ -2455,7 +2488,8 @@ function HanbitB2BPage() {
       interest: formData.interest || '-',
       headcount: formData.headcount || '-',
       timing: formData.timing || '-',
-      message: formData.message || '-'
+      // GAS에 직무 전용 컬럼이 아직 없어 '추가 문의사항' 앞에 붙여 보낸다
+      message: [formData.role && '직무: ' + formData.role, formData.message].filter(Boolean).join('\n') || '-'
     });
     fetch(`${GAS_URL}?${params.toString()}`, {
       mode: 'no-cors'
@@ -2578,6 +2612,35 @@ function HanbitB2BPage() {
           /* '검증된 콘텐츠'가 두 줄로 쪼개지지 않게 */
           .hero-stats > div > div:last-child { font-size: 11px !important; white-space: nowrap; }
           .hero-dots { margin: 0 auto; }
+        }
+
+        /* === 폼 안의 '선택' 접힘 영역 === */
+        .form-more {
+          border: 1px dashed var(--color-line-normal);
+          border-radius: 12px; margin-bottom: 24px; background: var(--color-bg-alternative);
+        }
+        .form-more-sum {
+          list-style: none; cursor: pointer; user-select: none;
+          display: flex; align-items: center; gap: 9px;
+          padding: 15px 18px; font-size: 14px; font-weight: 600;
+          color: var(--color-label-neutral); transition: color .15s;
+        }
+        .form-more-sum::-webkit-details-marker { display: none; }
+        .form-more-sum:hover { color: var(--color-primary-heavy); }
+        .form-more-ico {
+          color: var(--color-primary-normal); font-size: 12px;
+          transition: transform .2s ease; flex-shrink: 0;
+        }
+        .form-more[open] .form-more-ico { transform: rotate(90deg); }
+        .form-more-tag {
+          margin-left: auto; font-size: 11.5px; font-weight: 700;
+          color: var(--color-label-assistive); background: var(--color-fill-normal);
+          padding: 3px 9px; border-radius: 100px;
+        }
+        .form-more-body { padding: 2px 18px 4px; }
+        @media (max-width: 680px) {
+          .form-more-sum { padding: 14px 14px; font-size: 13.5px; }
+          .form-more-body { padding: 2px 14px 4px; }
         }
 
         /* === 접기/펼치기 토글 === */
@@ -5891,12 +5954,43 @@ function HanbitB2BPage() {
       marginBottom: 16,
       marginTop: -8
     }
-  }, contactError), /*#__PURE__*/React.createElement("div", {
+  }, contactError), /*#__PURE__*/React.createElement("details", {
+    className: "form-more"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "form-more-sum"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "form-more-ico",
+    "aria-hidden": "true"
+  }, "\u25B8"), "\uB354 \uC815\uD655\uD55C \uC81C\uC548\uC744 \uBC1B\uACE0 \uC2F6\uB2E4\uBA74", /*#__PURE__*/React.createElement("span", {
+    className: "form-more-tag"
+  }, "\uC120\uD0DD")), /*#__PURE__*/React.createElement("div", {
+    className: "form-more-body"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "form-grid",
     style: {
       marginBottom: 20
     }
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: 13,
+      fontWeight: 600,
+      color: "var(--color-label-neutral)",
+      display: "block",
+      marginBottom: 8
+    }
+  }, "\uC9C1\uBB34"), /*#__PURE__*/React.createElement("select", {
+    className: "form-input",
+    value: formData.role,
+    onChange: e => setFormData({
+      ...formData,
+      role: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "\uC120\uD0DD\uD574\uC8FC\uC138\uC694"), JOB_ROLES.map(r => /*#__PURE__*/React.createElement("option", {
+    key: r,
+    value: r
+  }, r)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     style: {
       fontSize: 13,
       fontWeight: 600,
@@ -5912,6 +6006,8 @@ function HanbitB2BPage() {
       interest: e.target.value
     })
   }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "\uC120\uD0DD\uD574\uC8FC\uC138\uC694"), /*#__PURE__*/React.createElement("option", {
     value: "AI/\uB370\uC774\uD130"
   }, "AI / \uB370\uC774\uD130"), /*#__PURE__*/React.createElement("option", {
     value: "\uBC14\uC774\uBE0C\uCF54\uB529/\uC790\uB3D9\uD654"
@@ -6007,10 +6103,10 @@ function HanbitB2BPage() {
       resize: "vertical",
       lineHeight: 1.6
     }
-  })), /*#__PURE__*/React.createElement(ConsentBox, {
+  })))), /*#__PURE__*/React.createElement(ConsentBox, {
     checked: contactAgreed,
     onChange: setContactAgreed,
-    items: "\uD68C\uC0AC\uBA85, \uB2F4\uB2F9\uC790\uBA85, \uC774\uBA54\uC77C \uB610\uB294 \uC804\uD654\uBC88\uD638, \uBB38\uC758 \uB0B4\uC6A9",
+    items: "\uD68C\uC0AC\uBA85, \uB2F4\uB2F9\uC790\uBA85, \uC774\uBA54\uC77C \uB610\uB294 \uC804\uD654\uBC88\uD638, \uC9C1\uBB34\xB7\uBB38\uC758 \uB0B4\uC6A9(\uC120\uD0DD)",
     purpose: "\uAE30\uC5C5\uAD50\uC721 \uC0C1\uB2F4 \uBC0F \uC81C\uC548 \uC548\uB0B4"
   }), /*#__PURE__*/React.createElement("button", {
     className: "cta-primary",
