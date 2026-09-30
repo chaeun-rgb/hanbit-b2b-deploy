@@ -831,8 +831,9 @@ function HeroVisualBrand() {
                     <div style={{ fontSize: 14, fontWeight: 800, color: "var(--color-label-strong)", letterSpacing: -0.3 }}>AI 맞춤 러닝 트랙</div>
                     <div style={{ fontSize: 11, color: "var(--color-label-alternative)" }}>직무·수준별 자동 설계</div>
                   </div>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 10, fontWeight: 700, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "4px 9px", borderRadius: 100 }}>
-                    <span className="pulse-dot" style={{ width: 6, height: 6 }} />LIVE
+                  {/* 아래 퍼센트는 화면 예시다. 실측값처럼 보이지 않게 표시한다 */}
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "var(--color-label-assistive)", background: "var(--color-fill-normal)", padding: "4px 9px", borderRadius: 100 }}>
+                    예시 화면
                   </span>
                 </div>
                 {/* skill progress rows */}
@@ -1257,8 +1258,11 @@ function ConsultModal({ onClose }) {
               <h3 style={{ fontSize: 21, fontWeight: 800, color: 'var(--color-inverse-label)', marginBottom: 8, lineHeight: 1.35 }}>
                 무료 교육 상담 신청
               </h3>
-              <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.55)', lineHeight: 1.6 }}>
-                연락처만 남겨주시면 전담 매니저가<br/>3영업일 이내 연락드립니다
+              <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.62)', lineHeight: 1.6 }}>
+                30분 요구 확인 후, 맞춤 커리큘럼 ·<br/>운영 방식 · 예상 견적을 정리해 보내드립니다
+              </p>
+              <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.42)', marginTop: 10 }}>
+                무료 · 계약 의무 없음 · 3영업일 이내 연락
               </p>
             </div>
             <div className="lead-modal-body">
@@ -1506,9 +1510,11 @@ function HanbitB2BPage() {
   useEffect(() => {
     if (heroPaused) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setHeroIdx(i => (i + 1) % HERO_SLIDES.length), 4000);
-    return () => clearInterval(t);
-  }, [heroPaused]);
+    // 첫 슬라이드는 조금 더 머문다. 차가운 광고 유입이 '기업교육'을 인식하기 전에
+    // 자료·진단으로 넘어가면 첫인상이 바뀐다.
+    const t = setTimeout(() => setHeroIdx(i => (i + 1) % HERO_SLIDES.length), heroIdx === 0 ? 7000 : 4000);
+    return () => clearTimeout(t);
+  }, [heroPaused, heroIdx]);
 
   // 버튼·도트 위에서만 멈춘다. 히어로 전체에 걸면 커서가 늘 그 위라 영영 안 넘어간다.
   const heroHover = matchMedia('(hover: hover)').matches ? {
@@ -1674,8 +1680,20 @@ function HanbitB2BPage() {
           display: flex; align-items: center; gap: 48px;
         }
         .page-head-copy { flex: 1; min-width: 0; }
-        .page-head-visual { flex: 0 0 430px; height: 448px; position: relative; display: none; }
-        @media (min-width: 992px) { .page-head-visual { display: block; } }
+        .page-head-visual { flex: 0 0 430px; height: 448px; position: relative; }
+        /* 모바일에서도 보여준다 — 방문자의 93%가 여기에 있는데 통째로 숨겨져 있었다.
+           데스크톱용 고정 폭(364~430px) 그대로는 안 들어가므로 축소해서 띠로 넣는다. */
+        @media (max-width: 991px) {
+          .page-head-in { flex-direction: column; align-items: stretch; gap: 26px; }
+          .page-head-visual {
+            flex: none; width: 430px; height: 448px;
+            transform: scale(0.42); transform-origin: top center;
+            margin: 0 auto calc(-448px * 0.58); left: 50%; margin-left: -215px;
+            pointer-events: none;
+          }
+          .page-head-visual .shot-card:hover,
+          .page-head-visual .case-tile:hover { transform: none; }
+        }
         .page-head-eyebrow {
           display: inline-flex; align-items: center; gap: 8px;
           padding: 7px 15px 7px 12px; margin-bottom: 20px;
@@ -1801,6 +1819,88 @@ function HanbitB2BPage() {
           /* '검증된 콘텐츠'가 두 줄로 쪼개지지 않게 */
           .hero-stats > div > div:last-child { font-size: 11px !important; white-space: nowrap; }
           .hero-dots { margin: 0 auto; }
+        }
+
+        /* === 교육 유형 진입 카드 === */
+        .track-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 900px) { .track-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+        .track-card {
+          display: flex; flex-direction: column;
+          background: var(--color-bg-normal); border: 1px solid var(--color-line-normal);
+          border-radius: 18px; padding: 28px 26px 24px;
+          text-decoration: none; color: inherit; position: relative; overflow: hidden;
+          transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+        }
+        .track-card::before {
+          content: ''; position: absolute; inset: 0 0 auto 0; height: 3px;
+          background: linear-gradient(90deg, var(--color-primary-normal), #2dd4bf);
+          transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+        }
+        .track-card:hover {
+          transform: translateY(-4px); border-color: rgba(13,148,136,0.34);
+          box-shadow: 0 16px 40px rgba(3,7,18,0.09);
+        }
+        .track-card:hover::before { transform: scaleX(1); }
+        .track-tag {
+          display: inline-flex; align-items: center; gap: 7px; align-self: flex-start;
+          font-size: 12.5px; font-weight: 800; color: var(--color-primary-heavy);
+          background: var(--color-primary-tint); padding: 6px 13px; border-radius: 100px;
+        }
+        .track-pain {
+          font-size: 13px; color: var(--color-label-alternative);
+          margin: 18px 0 8px; line-height: 1.6;
+        }
+        .track-head {
+          font-size: 19px; font-weight: 800; line-height: 1.45; letter-spacing: -0.4px;
+          color: var(--color-label-strong); margin: 0 0 18px; white-space: pre-line;
+          word-break: keep-all;
+        }
+        .track-pts { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 8px; }
+        .track-pts li {
+          position: relative; padding-left: 18px;
+          font-size: 13.5px; line-height: 1.6; color: var(--color-label-neutral);
+          word-break: keep-all;
+        }
+        .track-pts li::before {
+          content: '✓'; position: absolute; left: 0; top: 0;
+          color: var(--color-primary-normal); font-weight: 800; font-size: 12px;
+        }
+        .track-go {
+          margin-top: auto; font-size: 14px; font-weight: 700;
+          color: var(--color-primary-heavy);
+        }
+        @media (max-width: 680px) {
+          .track-card { padding: 22px 20px 20px; }
+          .track-head { font-size: 17.5px; margin-bottom: 14px; }
+          .track-pts { margin-bottom: 18px; }
+        }
+
+        /* === 상담 오퍼 — 무엇을 받는지 === */
+        .offer-list {
+          display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+          list-style: none; margin: 28px 0 0; padding: 0; text-align: left;
+        }
+        .offer-item {
+          background: var(--color-bg-normal); border: 1px solid var(--color-line-normal);
+          border-radius: 14px; padding: 16px 18px;
+          display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto;
+          column-gap: 10px; row-gap: 2px; align-items: center;
+        }
+        .offer-ico { grid-row: 1 / 3; font-size: 22px; }
+        .offer-t { font-size: 14.5px; font-weight: 700; color: var(--color-label-strong); }
+        .offer-d { font-size: 12.5px; color: var(--color-label-alternative); line-height: 1.5; }
+        .offer-note {
+          margin: 18px 0 0; font-size: 13.5px; line-height: 1.7;
+          color: var(--color-label-neutral);
+        }
+        .offer-note strong { color: var(--color-primary-heavy); font-weight: 700; }
+        @media (max-width: 680px) {
+          .offer-list { grid-template-columns: 1fr; gap: 8px; margin-top: 22px; }
+          .offer-item { padding: 13px 15px; }
+          .offer-ico { font-size: 19px; }
+          .offer-t { font-size: 14px; }
+          .offer-d { font-size: 12px; }
+          .offer-note { font-size: 13px; margin-top: 14px; }
         }
 
         /* === 폼 안의 '선택' 접힘 영역 === */
@@ -2665,23 +2765,42 @@ function HanbitB2BPage() {
       {/* === PAIN POINTS === */}
       <PageOnly on={'home'}>
       <section id="서비스" className="section-pad" style={{ maxWidth: 1200, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 64 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--color-primary-normal)", letterSpacing: 2, textTransform: "uppercase" }}>Problem → Solution</span>
+        <div style={{ textAlign: "center", marginBottom: 48 }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--color-primary-normal)", letterSpacing: 2, textTransform: "uppercase" }}>Choose your track</span>
           <h2 className="section-h2" style={{ fontWeight: 800, marginTop: 12, letterSpacing: -1, lineHeight: 1.3 }}>
-            이런 고민, 한빛+가 해결합니다
+            어떤 방식이 우리 조직에 맞을까요
           </h2>
+          <p style={{ color: "var(--color-label-alternative)", marginTop: 12, fontSize: 16 }}>
+            세 갈래 중 가까운 것부터 살펴보세요. 섞어서 설계할 수도 있습니다.
+          </p>
         </div>
-        <div className="grid-3">
-          {painPoints.map((pp, i) => (
-            <div key={i} className="pain-card">
-              <span style={{ fontSize: 11, fontWeight: 700, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "4px 12px", borderRadius: 100 }}>{pp.tag}</span>
-              <div style={{ fontSize: 40, margin: "24px 0 16px" }}>{pp.icon}</div>
-              <p style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.6, whiteSpace: "pre-line", marginBottom: 20, minHeight: 56, color: "var(--color-label-normal)" }}>{pp.problem}</p>
-              <div style={{ borderTop: "1px solid var(--color-line-alternative)", paddingTop: 16 }}>
-                <span style={{ fontSize: 12, fontWeight: 600, color: "var(--color-label-alternative)" }}>한빛+ 솔루션</span>
-                <p style={{ fontSize: 15, fontWeight: 600, color: "var(--color-primary-heavy)", marginTop: 6 }}>{pp.solution}</p>
-              </div>
-            </div>
+        {/* 모바일은 GNB가 접히므로, 하위 페이지로 가는 길이 여기밖에 없다 */}
+        <div className="track-grid">
+          {[
+            { page: 'online', ico: '📚', tag: '온라인 팀 학습',
+              head: '4,000종 도서+영상으로\n직무별 학습 경로',
+              pain: '무엇을 어디까지 가르쳐야 할지 모르겠다면',
+              pts: ['도서와 영상을 한 줄기로 묶은 커리큘럼', '베스트셀러 저자 직강 120명+', '학습 현황·성과 리포트 제공'] },
+            { page: 'offline', ico: '🏢', tag: '오프라인 맞춤 실습',
+              head: '우리 업무를 과제로,\n실제 결과물까지',
+              pain: '교육은 받았는데 현업에 안 붙는다면',
+              pts: ['산업·직무 과제 기반 설계', '사내 강의장·외부 장소 모두 운영', '전문 강사 + 전담 매니저 동행'] },
+            { page: 'diagnosis', ico: '📊', tag: '3분 AI 진단',
+              head: '무엇을 배울지 모르겠다면\n수준부터 확인',
+              pain: '어디서부터 시작해야 할지 모르겠다면',
+              pts: ['20문항 · 약 3분 · 로그인 불필요', '조직의 AI 활용 수준 4단계 진단', '단계에 맞는 커리큘럼 자동 매칭'] },
+          ].map(t => (
+            <a key={t.page} className="track-card" href={PAGES[t.page].path}
+               data-track={'track_card_' + t.page}
+               onClick={() => { if (typeof gtag === 'function') gtag('event', 'track_card_click', { track: t.page }); }}>
+              <span className="track-tag"><span aria-hidden="true">{t.ico}</span>{t.tag}</span>
+              <p className="track-pain">{t.pain}</p>
+              <h3 className="track-head">{t.head}</h3>
+              <ul className="track-pts">
+                {t.pts.map(p => <li key={p}>{p}</li>)}
+              </ul>
+              <span className="track-go">자세히 보기 →</span>
+            </a>
           ))}
         </div>
       </section>
@@ -3273,6 +3392,13 @@ function HanbitB2BPage() {
               이런 고민을 가진 기업이 찾아왔습니다
             </h2>
             <p style={{ color: "var(--color-label-alternative)", marginTop: 12, fontSize: 16 }}>도입 사례를 통해 우리 조직에 맞는 교육을 설계해보세요</p>
+            {/* 익명인 이유를 밝히지 않으면 정밀한 수치가 오히려 지어낸 것처럼 읽힌다 */}
+            <p style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 18,
+                        fontSize: 13, color: "var(--color-label-neutral)",
+                        background: "var(--color-fill-normal)", padding: "7px 14px", borderRadius: 100 }}>
+              <span aria-hidden="true">🔒</span>
+              아래 사례는 <strong style={{ fontWeight: 700 }}>고객사 요청으로 기업명을 익명 처리</strong>했습니다. 수치는 교육 종료 후 실측값입니다.
+            </p>
           </div>
         </div>
         {/* Scrolling testimonial carousel */}
@@ -3347,7 +3473,26 @@ function HanbitB2BPage() {
               무료 교육 상담 신청
             </h2>
             <p style={{ color: "var(--color-label-neutral)", fontSize: 16, lineHeight: 1.7 }}>
-              아래 정보를 남겨주시면 전담 매니저가 3영업일 이내 연락드립니다
+              30분 요구 확인 후, 우리 조직에 맞는 교육안을 정리해 보내드립니다
+            </p>
+            {/* 연락처부터 내놓으라고만 하면 '영업 전화 오겠구나'로 읽힌다.
+                무엇을 받는지 먼저 보여준다. */}
+            <ul className="offer-list">
+              {[
+                ['📋', '맞춤 커리큘럼', '직무·수준별 과정 조합과 차시'],
+                ['🗓️', '운영 방식과 일정', '온라인·오프라인·블렌디드 중 적합안'],
+                ['💰', '예상 견적', '인원 기준 개략 비용'],
+              ].map(([ico, t, d]) => (
+                <li key={t} className="offer-item">
+                  <span className="offer-ico" aria-hidden="true">{ico}</span>
+                  <span className="offer-t">{t}</span>
+                  <span className="offer-d">{d}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="offer-note">
+              상담과 제안서는 <strong>무료</strong>이고 <strong>계약 의무가 없습니다</strong>.
+              교육 대상이나 시기가 아직 정해지지 않아도 괜찮습니다.
             </p>
           </div>
           <div style={{ background: "var(--color-bg-normal)", border: "1px solid var(--color-line-normal)", borderRadius: 24, padding: 40, boxShadow: "0 16px 48px rgba(3,7,18,0.08)" }}>

@@ -1172,23 +1172,14 @@ function HeroVisualBrand() {
     }
   }, "\uC9C1\uBB34\xB7\uC218\uC900\uBCC4 \uC790\uB3D9 \uC124\uACC4")), /*#__PURE__*/React.createElement("span", {
     style: {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: 5,
       fontSize: 10,
       fontWeight: 700,
-      color: "var(--color-primary-heavy)",
-      background: "var(--color-primary-tint)",
+      color: "var(--color-label-assistive)",
+      background: "var(--color-fill-normal)",
       padding: "4px 9px",
       borderRadius: 100
     }
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "pulse-dot",
-    style: {
-      width: 6,
-      height: 6
-    }
-  }), "LIVE")), /*#__PURE__*/React.createElement("div", {
+  }, "\uC608\uC2DC \uD654\uBA74")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -2412,10 +2403,16 @@ function ConsultModal({
   }, "\uBB34\uB8CC \uAD50\uC721 \uC0C1\uB2F4 \uC2E0\uCCAD"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 14,
-      color: 'rgba(255,255,255,0.55)',
+      color: 'rgba(255,255,255,0.62)',
       lineHeight: 1.6
     }
-  }, "\uC5F0\uB77D\uCC98\uB9CC \uB0A8\uACA8\uC8FC\uC2DC\uBA74 \uC804\uB2F4 \uB9E4\uB2C8\uC800\uAC00", /*#__PURE__*/React.createElement("br", null), "3\uC601\uC5C5\uC77C \uC774\uB0B4 \uC5F0\uB77D\uB4DC\uB9BD\uB2C8\uB2E4")), /*#__PURE__*/React.createElement("div", {
+  }, "30\uBD84 \uC694\uAD6C \uD655\uC778 \uD6C4, \uB9DE\uCDA4 \uCEE4\uB9AC\uD058\uB7FC \xB7", /*#__PURE__*/React.createElement("br", null), "\uC6B4\uC601 \uBC29\uC2DD \xB7 \uC608\uC0C1 \uACAC\uC801\uC744 \uC815\uB9AC\uD574 \uBCF4\uB0B4\uB4DC\uB9BD\uB2C8\uB2E4"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      color: 'rgba(255,255,255,0.42)',
+      marginTop: 10
+    }
+  }, "\uBB34\uB8CC \xB7 \uACC4\uC57D \uC758\uBB34 \uC5C6\uC74C \xB7 3\uC601\uC5C5\uC77C \uC774\uB0B4 \uC5F0\uB77D")), /*#__PURE__*/React.createElement("div", {
     className: "lead-modal-body"
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -2896,9 +2893,11 @@ function HanbitB2BPage() {
   useEffect(() => {
     if (heroPaused) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setHeroIdx(i => (i + 1) % HERO_SLIDES.length), 4000);
-    return () => clearInterval(t);
-  }, [heroPaused]);
+    // 첫 슬라이드는 조금 더 머문다. 차가운 광고 유입이 '기업교육'을 인식하기 전에
+    // 자료·진단으로 넘어가면 첫인상이 바뀐다.
+    const t = setTimeout(() => setHeroIdx(i => (i + 1) % HERO_SLIDES.length), heroIdx === 0 ? 7000 : 4000);
+    return () => clearTimeout(t);
+  }, [heroPaused, heroIdx]);
 
   // 버튼·도트 위에서만 멈춘다. 히어로 전체에 걸면 커서가 늘 그 위라 영영 안 넘어간다.
   const heroHover = matchMedia('(hover: hover)').matches ? {
@@ -3092,8 +3091,20 @@ function HanbitB2BPage() {
           display: flex; align-items: center; gap: 48px;
         }
         .page-head-copy { flex: 1; min-width: 0; }
-        .page-head-visual { flex: 0 0 430px; height: 448px; position: relative; display: none; }
-        @media (min-width: 992px) { .page-head-visual { display: block; } }
+        .page-head-visual { flex: 0 0 430px; height: 448px; position: relative; }
+        /* 모바일에서도 보여준다 — 방문자의 93%가 여기에 있는데 통째로 숨겨져 있었다.
+           데스크톱용 고정 폭(364~430px) 그대로는 안 들어가므로 축소해서 띠로 넣는다. */
+        @media (max-width: 991px) {
+          .page-head-in { flex-direction: column; align-items: stretch; gap: 26px; }
+          .page-head-visual {
+            flex: none; width: 430px; height: 448px;
+            transform: scale(0.42); transform-origin: top center;
+            margin: 0 auto calc(-448px * 0.58); left: 50%; margin-left: -215px;
+            pointer-events: none;
+          }
+          .page-head-visual .shot-card:hover,
+          .page-head-visual .case-tile:hover { transform: none; }
+        }
         .page-head-eyebrow {
           display: inline-flex; align-items: center; gap: 8px;
           padding: 7px 15px 7px 12px; margin-bottom: 20px;
@@ -3219,6 +3230,88 @@ function HanbitB2BPage() {
           /* '검증된 콘텐츠'가 두 줄로 쪼개지지 않게 */
           .hero-stats > div > div:last-child { font-size: 11px !important; white-space: nowrap; }
           .hero-dots { margin: 0 auto; }
+        }
+
+        /* === 교육 유형 진입 카드 === */
+        .track-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 900px) { .track-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+        .track-card {
+          display: flex; flex-direction: column;
+          background: var(--color-bg-normal); border: 1px solid var(--color-line-normal);
+          border-radius: 18px; padding: 28px 26px 24px;
+          text-decoration: none; color: inherit; position: relative; overflow: hidden;
+          transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+        }
+        .track-card::before {
+          content: ''; position: absolute; inset: 0 0 auto 0; height: 3px;
+          background: linear-gradient(90deg, var(--color-primary-normal), #2dd4bf);
+          transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+        }
+        .track-card:hover {
+          transform: translateY(-4px); border-color: rgba(13,148,136,0.34);
+          box-shadow: 0 16px 40px rgba(3,7,18,0.09);
+        }
+        .track-card:hover::before { transform: scaleX(1); }
+        .track-tag {
+          display: inline-flex; align-items: center; gap: 7px; align-self: flex-start;
+          font-size: 12.5px; font-weight: 800; color: var(--color-primary-heavy);
+          background: var(--color-primary-tint); padding: 6px 13px; border-radius: 100px;
+        }
+        .track-pain {
+          font-size: 13px; color: var(--color-label-alternative);
+          margin: 18px 0 8px; line-height: 1.6;
+        }
+        .track-head {
+          font-size: 19px; font-weight: 800; line-height: 1.45; letter-spacing: -0.4px;
+          color: var(--color-label-strong); margin: 0 0 18px; white-space: pre-line;
+          word-break: keep-all;
+        }
+        .track-pts { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 8px; }
+        .track-pts li {
+          position: relative; padding-left: 18px;
+          font-size: 13.5px; line-height: 1.6; color: var(--color-label-neutral);
+          word-break: keep-all;
+        }
+        .track-pts li::before {
+          content: '✓'; position: absolute; left: 0; top: 0;
+          color: var(--color-primary-normal); font-weight: 800; font-size: 12px;
+        }
+        .track-go {
+          margin-top: auto; font-size: 14px; font-weight: 700;
+          color: var(--color-primary-heavy);
+        }
+        @media (max-width: 680px) {
+          .track-card { padding: 22px 20px 20px; }
+          .track-head { font-size: 17.5px; margin-bottom: 14px; }
+          .track-pts { margin-bottom: 18px; }
+        }
+
+        /* === 상담 오퍼 — 무엇을 받는지 === */
+        .offer-list {
+          display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+          list-style: none; margin: 28px 0 0; padding: 0; text-align: left;
+        }
+        .offer-item {
+          background: var(--color-bg-normal); border: 1px solid var(--color-line-normal);
+          border-radius: 14px; padding: 16px 18px;
+          display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto;
+          column-gap: 10px; row-gap: 2px; align-items: center;
+        }
+        .offer-ico { grid-row: 1 / 3; font-size: 22px; }
+        .offer-t { font-size: 14.5px; font-weight: 700; color: var(--color-label-strong); }
+        .offer-d { font-size: 12.5px; color: var(--color-label-alternative); line-height: 1.5; }
+        .offer-note {
+          margin: 18px 0 0; font-size: 13.5px; line-height: 1.7;
+          color: var(--color-label-neutral);
+        }
+        .offer-note strong { color: var(--color-primary-heavy); font-weight: 700; }
+        @media (max-width: 680px) {
+          .offer-list { grid-template-columns: 1fr; gap: 8px; margin-top: 22px; }
+          .offer-item { padding: 13px 15px; }
+          .offer-ico { font-size: 19px; }
+          .offer-t { font-size: 14px; }
+          .offer-d { font-size: 12px; }
+          .offer-note { font-size: 13px; margin-top: 14px; }
         }
 
         /* === 폼 안의 '선택' 접힘 영역 === */
@@ -4324,7 +4417,7 @@ function HanbitB2BPage() {
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: "center",
-      marginBottom: 64
+      marginBottom: 48
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
@@ -4334,7 +4427,7 @@ function HanbitB2BPage() {
       letterSpacing: 2,
       textTransform: "uppercase"
     }
-  }, "Problem \u2192 Solution"), /*#__PURE__*/React.createElement("h2", {
+  }, "Choose your track"), /*#__PURE__*/React.createElement("h2", {
     className: "section-h2",
     style: {
       fontWeight: 800,
@@ -4342,54 +4435,60 @@ function HanbitB2BPage() {
       letterSpacing: -1,
       lineHeight: 1.3
     }
-  }, "\uC774\uB7F0 \uACE0\uBBFC, \uD55C\uBE5B+\uAC00 \uD574\uACB0\uD569\uB2C8\uB2E4")), /*#__PURE__*/React.createElement("div", {
-    className: "grid-3"
-  }, painPoints.map((pp, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    className: "pain-card"
+  }, "\uC5B4\uB5A4 \uBC29\uC2DD\uC774 \uC6B0\uB9AC \uC870\uC9C1\uC5D0 \uB9DE\uC744\uAE4C\uC694"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: "var(--color-label-alternative)",
+      marginTop: 12,
+      fontSize: 16
+    }
+  }, "\uC138 \uAC08\uB798 \uC911 \uAC00\uAE4C\uC6B4 \uAC83\uBD80\uD130 \uC0B4\uD3B4\uBCF4\uC138\uC694. \uC11E\uC5B4\uC11C \uC124\uACC4\uD560 \uC218\uB3C4 \uC788\uC2B5\uB2C8\uB2E4.")), /*#__PURE__*/React.createElement("div", {
+    className: "track-grid"
+  }, [{
+    page: 'online',
+    ico: '📚',
+    tag: '온라인 팀 학습',
+    head: '4,000종 도서+영상으로\n직무별 학습 경로',
+    pain: '무엇을 어디까지 가르쳐야 할지 모르겠다면',
+    pts: ['도서와 영상을 한 줄기로 묶은 커리큘럼', '베스트셀러 저자 직강 120명+', '학습 현황·성과 리포트 제공']
+  }, {
+    page: 'offline',
+    ico: '🏢',
+    tag: '오프라인 맞춤 실습',
+    head: '우리 업무를 과제로,\n실제 결과물까지',
+    pain: '교육은 받았는데 현업에 안 붙는다면',
+    pts: ['산업·직무 과제 기반 설계', '사내 강의장·외부 장소 모두 운영', '전문 강사 + 전담 매니저 동행']
+  }, {
+    page: 'diagnosis',
+    ico: '📊',
+    tag: '3분 AI 진단',
+    head: '무엇을 배울지 모르겠다면\n수준부터 확인',
+    pain: '어디서부터 시작해야 할지 모르겠다면',
+    pts: ['20문항 · 약 3분 · 로그인 불필요', '조직의 AI 활용 수준 4단계 진단', '단계에 맞는 커리큘럼 자동 매칭']
+  }].map(t => /*#__PURE__*/React.createElement("a", {
+    key: t.page,
+    className: "track-card",
+    href: PAGES[t.page].path,
+    "data-track": 'track_card_' + t.page,
+    onClick: () => {
+      if (typeof gtag === 'function') gtag('event', 'track_card_click', {
+        track: t.page
+      });
+    }
   }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 11,
-      fontWeight: 700,
-      color: "var(--color-primary-heavy)",
-      background: "var(--color-primary-tint)",
-      padding: "4px 12px",
-      borderRadius: 100
-    }
-  }, pp.tag), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 40,
-      margin: "24px 0 16px"
-    }
-  }, pp.icon), /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 17,
-      fontWeight: 700,
-      lineHeight: 1.6,
-      whiteSpace: "pre-line",
-      marginBottom: 20,
-      minHeight: 56,
-      color: "var(--color-label-normal)"
-    }
-  }, pp.problem), /*#__PURE__*/React.createElement("div", {
-    style: {
-      borderTop: "1px solid var(--color-line-alternative)",
-      paddingTop: 16
-    }
+    className: "track-tag"
   }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 12,
-      fontWeight: 600,
-      color: "var(--color-label-alternative)"
-    }
-  }, "\uD55C\uBE5B+ \uC194\uB8E8\uC158"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 15,
-      fontWeight: 600,
-      color: "var(--color-primary-heavy)",
-      marginTop: 6
-    }
-  }, pp.solution))))))), /*#__PURE__*/React.createElement(PageOnly, {
+    "aria-hidden": "true"
+  }, t.ico), t.tag), /*#__PURE__*/React.createElement("p", {
+    className: "track-pain"
+  }, t.pain), /*#__PURE__*/React.createElement("h3", {
+    className: "track-head"
+  }, t.head), /*#__PURE__*/React.createElement("ul", {
+    className: "track-pts"
+  }, t.pts.map(p => /*#__PURE__*/React.createElement("li", {
+    key: p
+  }, p))), /*#__PURE__*/React.createElement("span", {
+    className: "track-go"
+  }, "\uC790\uC138\uD788 \uBCF4\uAE30 \u2192")))))), /*#__PURE__*/React.createElement(PageOnly, {
     on: 'home'
   }, (() => {
     const slot = getSlot('content-cards');
@@ -6279,7 +6378,25 @@ function HanbitB2BPage() {
       marginTop: 12,
       fontSize: 16
     }
-  }, "\uB3C4\uC785 \uC0AC\uB840\uB97C \uD1B5\uD574 \uC6B0\uB9AC \uC870\uC9C1\uC5D0 \uB9DE\uB294 \uAD50\uC721\uC744 \uC124\uACC4\uD574\uBCF4\uC138\uC694"))), /*#__PURE__*/React.createElement("div", {
+  }, "\uB3C4\uC785 \uC0AC\uB840\uB97C \uD1B5\uD574 \uC6B0\uB9AC \uC870\uC9C1\uC5D0 \uB9DE\uB294 \uAD50\uC721\uC744 \uC124\uACC4\uD574\uBCF4\uC138\uC694"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 7,
+      marginTop: 18,
+      fontSize: 13,
+      color: "var(--color-label-neutral)",
+      background: "var(--color-fill-normal)",
+      padding: "7px 14px",
+      borderRadius: 100
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\uD83D\uDD12"), "\uC544\uB798 \uC0AC\uB840\uB294 ", /*#__PURE__*/React.createElement("strong", {
+    style: {
+      fontWeight: 700
+    }
+  }, "\uACE0\uAC1D\uC0AC \uC694\uCCAD\uC73C\uB85C \uAE30\uC5C5\uBA85\uC744 \uC775\uBA85 \uCC98\uB9AC"), "\uD588\uC2B5\uB2C8\uB2E4. \uC218\uCE58\uB294 \uAD50\uC721 \uC885\uB8CC \uD6C4 \uC2E4\uCE21\uAC12\uC785\uB2C8\uB2E4."))), /*#__PURE__*/React.createElement("div", {
     style: {
       overflow: "hidden",
       marginBottom: 64
@@ -6496,7 +6613,21 @@ function HanbitB2BPage() {
       fontSize: 16,
       lineHeight: 1.7
     }
-  }, "\uC544\uB798 \uC815\uBCF4\uB97C \uB0A8\uACA8\uC8FC\uC2DC\uBA74 \uC804\uB2F4 \uB9E4\uB2C8\uC800\uAC00 3\uC601\uC5C5\uC77C \uC774\uB0B4 \uC5F0\uB77D\uB4DC\uB9BD\uB2C8\uB2E4")), /*#__PURE__*/React.createElement("div", {
+  }, "30\uBD84 \uC694\uAD6C \uD655\uC778 \uD6C4, \uC6B0\uB9AC \uC870\uC9C1\uC5D0 \uB9DE\uB294 \uAD50\uC721\uC548\uC744 \uC815\uB9AC\uD574 \uBCF4\uB0B4\uB4DC\uB9BD\uB2C8\uB2E4"), /*#__PURE__*/React.createElement("ul", {
+    className: "offer-list"
+  }, [['📋', '맞춤 커리큘럼', '직무·수준별 과정 조합과 차시'], ['🗓️', '운영 방식과 일정', '온라인·오프라인·블렌디드 중 적합안'], ['💰', '예상 견적', '인원 기준 개략 비용']].map(([ico, t, d]) => /*#__PURE__*/React.createElement("li", {
+    key: t,
+    className: "offer-item"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "offer-ico",
+    "aria-hidden": "true"
+  }, ico), /*#__PURE__*/React.createElement("span", {
+    className: "offer-t"
+  }, t), /*#__PURE__*/React.createElement("span", {
+    className: "offer-d"
+  }, d)))), /*#__PURE__*/React.createElement("p", {
+    className: "offer-note"
+  }, "\uC0C1\uB2F4\uACFC \uC81C\uC548\uC11C\uB294 ", /*#__PURE__*/React.createElement("strong", null, "\uBB34\uB8CC"), "\uC774\uACE0 ", /*#__PURE__*/React.createElement("strong", null, "\uACC4\uC57D \uC758\uBB34\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4"), ". \uAD50\uC721 \uB300\uC0C1\uC774\uB098 \uC2DC\uAE30\uAC00 \uC544\uC9C1 \uC815\uD574\uC9C0\uC9C0 \uC54A\uC544\uB3C4 \uAD1C\uCC2E\uC2B5\uB2C8\uB2E4.")), /*#__PURE__*/React.createElement("div", {
     style: {
       background: "var(--color-bg-normal)",
       border: "1px solid var(--color-line-normal)",
