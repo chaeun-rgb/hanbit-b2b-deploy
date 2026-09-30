@@ -63,7 +63,7 @@ const PAGE_HEADS = {
     visual: 'brand',
     title: '4,000종 IT 콘텐츠를 |우리 팀 학습 경로|로',
     desc: '도서와 영상을 한 줄기로 엮어, 직무별·수준별 커리큘럼으로 설계합니다.',
-    chips: ['도서 + 영상 통합', '저자 직강 112명+', '학습 현황 리포트'],
+    chips: ['도서 + 영상 통합', '저자 직강 120명+', '학습 현황 리포트'],
     second: {
       label: '과정 살펴보기 →',
       page: 'curriculum'
@@ -2164,7 +2164,7 @@ function HeroVisualCases() {
     loading: "lazy"
   }))), /*#__PURE__*/React.createElement("div", {
     className: "case-tile case-tile-more"
-  }, "\uC678 160+")), /*#__PURE__*/React.createElement("div", {
+  }, "\uC678 195+")), /*#__PURE__*/React.createElement("div", {
     className: "hero-float-card card-3",
     style: {
       bottom: 6,
@@ -3056,7 +3056,7 @@ function HanbitB2BPage() {
         .gnb.scrolled .gnb-link:hover { color: var(--color-primary-heavy); }
         .gnb-cta {
           margin-left: auto; flex-shrink: 0;
-          background: var(--color-primary-normal); color: #fff;
+          background: var(--color-primary-cta); color: #fff;
           border: none; font-family: inherit; cursor: pointer;
           font-size: 14px; font-weight: 700; padding: 10px 20px; border-radius: 8px;
           transition: background .15s; white-space: nowrap;
@@ -3499,8 +3499,8 @@ function HanbitB2BPage() {
 
         /* === CTA === */
         .cta-primary {
-          display: inline-block; padding: 16px 40px; background: var(--color-primary-normal);
-          color: var(--color-inverse-label); border-radius: 12px; font-size: 16px; font-weight: 600;
+          display: inline-block; padding: 16px 40px; background: var(--color-primary-cta);
+          color: #ffffff; border-radius: 12px; font-size: 16px; font-weight: 600;
           text-decoration: none; border: none; cursor: pointer;
           transition: all 0.3s; font-family: inherit;
         }
@@ -3831,7 +3831,7 @@ function HanbitB2BPage() {
         .lead-modal-input::placeholder { color: var(--color-label-assistive); }
         .lead-modal-submit {
           width: 100%; padding: 16px; border: none; border-radius: 12px;
-          background: var(--color-primary-normal); color: #fff;
+          background: var(--color-primary-cta); color: #fff;
           font-size: 16px; font-weight: 700; cursor: pointer;
           transition: all 0.3s; font-family: inherit;
         }
