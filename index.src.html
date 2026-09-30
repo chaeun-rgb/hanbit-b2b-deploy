@@ -225,22 +225,23 @@
      — 내용을 바꿀 때는 실제 페이지와 어긋나지 않게 같이 고칠 것 (cloaking 방지) */
   .seo-boot {
     min-height: 100vh; box-sizing: border-box;
-    background: var(--ink-grad); color: var(--ink-dim);
+    background: linear-gradient(168deg, #ffffff 0%, #f4fbfa 46%, #eef8f6 100%);
+    color: rgba(28, 44, 52, 0.76);
     padding: 96px 20px 72px;
   }
   .seo-boot-in { max-width: 1200px; margin: 0 auto; }
   .seo-boot h1 {
     font-size: 32px; font-weight: 800; line-height: 1.28; letter-spacing: -1px;
-    color: var(--ink-label); margin: 0 0 20px;
+    color: #06131a; margin: 0 0 20px;
   }
   .seo-boot h2 {
-    font-size: 15px; font-weight: 700; color: var(--ink-emerald);
+    font-size: 15px; font-weight: 700; color: #0d8579;
     margin: 28px 0 6px; letter-spacing: -0.2px;
   }
   .seo-boot p { font-size: 16px; line-height: 1.7; margin: 0 0 12px; max-width: 760px; }
   .seo-boot ul { margin: 0; padding-left: 18px; }
   .seo-boot li { font-size: 15px; line-height: 1.75; }
-  .seo-boot a { color: var(--ink-emerald); }
+  .seo-boot a { color: #0d8579; }
   @media (min-width: 768px) { .seo-boot h1 { font-size: 40px; } }
 </style>
 </head>
@@ -1288,16 +1289,16 @@ function HanbitB2BPage() {
         /* 상단 고정 네비 — 히어로를 지나면 나타남 */
         .gnb {
           position: fixed; top: 0; left: 0; right: 0; z-index: 900;
-          /* 히어로(어두운 배경) 위: 다크 글래스 */
-          background: rgba(8, 14, 20, 0.55);
-          -webkit-backdrop-filter: saturate(180%) blur(12px);
-          backdrop-filter: saturate(180%) blur(12px);
-          border-bottom: 1px solid rgba(255,255,255,0.08);
+          /* 히어로도 밝아져서 처음부터 화이트 글래스 */
+          background: rgba(255, 255, 255, 0.78);
+          -webkit-backdrop-filter: saturate(180%) blur(14px);
+          backdrop-filter: saturate(180%) blur(14px);
+          border-bottom: 1px solid rgba(13,148,136,0.10);
           transition: background .25s ease, border-color .25s ease, box-shadow .25s ease;
         }
-        /* 히어로를 지나면 화이트로 전환 */
+        /* 스크롤하면 불투명해지며 그림자 */
         .gnb.scrolled {
-          background: rgba(255,255,255,0.93);
+          background: rgba(255,255,255,0.96);
           border-bottom-color: var(--color-line-alternative);
           box-shadow: 0 1px 14px rgba(0,0,0,0.05);
         }
@@ -1307,17 +1308,17 @@ function HanbitB2BPage() {
         }
         .gnb-brand {
           font-size: 16px; font-weight: 800; letter-spacing: -0.4px;
-          color: #fff; cursor: pointer; transition: color .25s ease;
+          color: var(--color-label-strong); cursor: pointer; transition: color .25s ease;
           background: none; border: none; font-family: inherit; flex-shrink: 0;
         }
         .gnb.scrolled .gnb-brand { color: var(--color-label-strong); }
         .gnb-links { display: flex; gap: 26px; margin-left: 4px; }
         .gnb-link {
           background: none; border: none; font-family: inherit; cursor: pointer;
-          font-size: 14.5px; font-weight: 600; color: rgba(255,255,255,0.88);
+          font-size: 14.5px; font-weight: 600; color: var(--color-label-neutral);
           padding: 6px 0; transition: color .25s ease; white-space: nowrap;
         }
-        .gnb-link:hover { color: #fff; }
+        .gnb-link:hover { color: var(--color-primary-heavy); }
         .gnb.scrolled .gnb-link { color: var(--color-label-neutral); }
         .gnb.scrolled .gnb-link:hover { color: var(--color-primary-heavy); }
         .gnb-cta {
@@ -1350,8 +1351,8 @@ function HanbitB2BPage() {
         .hero-copy { flex: 1; min-width: 0; }
         .hero-foot {
           position: relative; z-index: 3; width: 100%;
-          border-top: 1px solid rgba(255,255,255,0.09);
-          background: linear-gradient(180deg, rgba(2,14,16,0.28), rgba(2,14,16,0.62));
+          border-top: 1px solid rgba(13,148,136,0.16);
+          background: linear-gradient(180deg, rgba(13,148,136,0.03), rgba(13,148,136,0.07));
         }
         .hero-foot-inner {
           max-width: 1200px; margin: 0 auto; width: 100%;
@@ -1362,9 +1363,9 @@ function HanbitB2BPage() {
         .hero-dots { display: flex; gap: 8px; margin-left: auto; flex-shrink: 0; }
         .hero-dot {
           width: 8px; height: 8px; border-radius: 50%; border: none; padding: 0; cursor: pointer;
-          background: rgba(255,255,255,0.26); transition: width .22s, background .22s, border-radius .22s;
+          background: rgba(13,148,136,0.22); transition: width .22s, background .22s, border-radius .22s;
         }
-        .hero-dot:hover { background: rgba(255,255,255,0.45); }
+        .hero-dot:hover { background: rgba(13,148,136,0.42); }
         .hero-dot.on { width: 26px; border-radius: 4px; background: var(--ink-emerald); }
         @media (min-width: 992px) { .hero-row { padding: 92px 20px 48px; } }
         @media (prefers-reduced-motion: reduce) { .hero-track { transition: none; } }
@@ -1511,32 +1512,40 @@ function HanbitB2BPage() {
         .hb-apps a:hover { opacity: 0.82; }
         /* === HERO === */
         .hero-section {
+          /* 히어로 스코프에서만 ink 토큰을 라이트로 뒤집는다.
+             전역 --ink-* 는 그대로라 성과 숫자·클로징 섹션은 검정으로 남는다. */
+          --ink-grad: linear-gradient(168deg, #ffffff 0%, #f4fbfa 46%, #eef8f6 100%);
+          --ink-label: #06131a;
+          --ink-dim: rgba(28, 44, 52, 0.76);
+          --ink-faint: rgba(46, 66, 76, 0.56);
+          --ink-line: rgba(13, 148, 136, 0.20);
+          --ink-card: rgba(13, 148, 136, 0.05);
+          --ink-emerald: #0d8579;  /* 흰 배경에서 읽히는 진한 틸 */
           min-height: auto; display: block;
           background: var(--ink-grad);
           position: relative; overflow: hidden;
         }
         .hero-aurora {
-          position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none; z-index: 0;
-          mix-blend-mode: screen;
+          position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0;
         }
-        .hero-aurora.a1 { width: 560px; height: 560px; top: -150px; right: -70px;
-          background: radial-gradient(circle, rgba(13,148,136,0.38), transparent 66%); animation: auroraA 16s ease-in-out infinite; }
-        .hero-aurora.a2 { width: 480px; height: 480px; bottom: -190px; left: -90px;
-          background: radial-gradient(circle, rgba(45,212,191,0.18), transparent 66%); animation: auroraB 19s ease-in-out infinite; }
-        .hero-aurora.a3 { width: 360px; height: 360px; top: 38%; left: 44%;
-          background: radial-gradient(circle, rgba(13,148,136,0.14), transparent 68%); animation: auroraA 22s ease-in-out infinite reverse; }
+        .hero-aurora.a1 { width: 620px; height: 620px; top: -190px; right: -90px;
+          background: radial-gradient(circle, rgba(45,212,191,0.30), transparent 66%); animation: auroraA 16s ease-in-out infinite; }
+        .hero-aurora.a2 { width: 520px; height: 520px; bottom: -210px; left: -110px;
+          background: radial-gradient(circle, rgba(13,148,136,0.16), transparent 66%); animation: auroraB 19s ease-in-out infinite; }
+        .hero-aurora.a3 { width: 400px; height: 400px; top: 34%; left: 42%;
+          background: radial-gradient(circle, rgba(45,212,191,0.14), transparent 68%); animation: auroraA 22s ease-in-out infinite reverse; }
         @keyframes auroraA { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-40px,30px) scale(1.12)} }
         @keyframes auroraB { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(50px,-30px) scale(1.1)} }
         .hero-section::before {
           content: ''; position: absolute; inset: 0;
-          background: radial-gradient(ellipse at 74% 24%, rgba(13,148,136,0.12) 0%, transparent 56%),
-                      radial-gradient(ellipse at 18% 86%, rgba(45,212,191,0.06) 0%, transparent 55%);
+          background: radial-gradient(ellipse at 74% 24%, rgba(13,148,136,0.07) 0%, transparent 56%),
+                      radial-gradient(ellipse at 18% 86%, rgba(45,212,191,0.05) 0%, transparent 55%);
         }
         .hero-section::after {
           content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
           background-image:
-            linear-gradient(rgba(45,212,191,0.05) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(45,212,191,0.05) 1px, transparent 1px);
+            linear-gradient(rgba(13,148,136,0.07) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(13,148,136,0.07) 1px, transparent 1px);
           background-size: 34px 34px;
           -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 0%, transparent 78%);
           mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 0%, transparent 78%);
@@ -1547,8 +1556,8 @@ function HanbitB2BPage() {
         /* floating cards in hero visual */
         .hero-float-card {
           position: absolute; border-radius: 16px; padding: 20px 24px;
-          background: #ffffff; border: 1px solid var(--color-line-normal);
-          box-shadow: 0 10px 30px rgba(3,7,18,0.08); transition: transform 0.6s ease;
+          background: #ffffff; border: 1px solid rgba(13,148,136,0.14);
+          box-shadow: 0 8px 28px rgba(3,7,18,0.07); transition: transform 0.6s ease;
         }
         .hero-float-card:hover { transform: translateY(-4px) scale(1.02); }
         .hero-float-card.card-1 { top: 0; left: 20px; width: 260px; animation: floatA 6s ease-in-out infinite; }
@@ -1559,7 +1568,7 @@ function HanbitB2BPage() {
         @keyframes floatB { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
         /* gradient keyword */
         .grad-text {
-          background: linear-gradient(96deg, #0f766e 0%, #0d9488 45%, #2dd4bf 100%);
+          background: linear-gradient(96deg, #0b6b63 0%, #0d9488 55%, #14b8a6 100%);
           -webkit-background-clip: text; background-clip: text;
           -webkit-text-fill-color: transparent; color: transparent;
         }
@@ -1665,11 +1674,11 @@ function HanbitB2BPage() {
         .cta-primary:hover { background: var(--color-primary-heavy); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(3,174,160,0.3); }
         .cta-secondary {
           display: inline-block; padding: 16px 40px;
-          background: transparent; color: var(--color-inverse-label); border: 1.5px solid rgba(255,255,255,0.4);
-          border-radius: 12px; font-size: 16px; font-weight: 500;
+          background: #ffffff; color: var(--color-primary-heavy); border: 1.5px solid rgba(13,148,136,0.34);
+          border-radius: 12px; font-size: 16px; font-weight: 600;
           text-decoration: none; cursor: pointer; transition: all 0.3s; font-family: inherit;
         }
-        .cta-secondary:hover { background: rgba(255,255,255,0.1); border-color: var(--color-inverse-label); }
+        .cta-secondary:hover { background: var(--color-primary-tint); border-color: var(--color-primary-normal); }
 
         /* === FORM === */
         .form-input {
@@ -2032,13 +2041,13 @@ function HanbitB2BPage() {
               return (
               <div key={sl.key} className="hero-pane" aria-hidden={off}
                    style={{ pointerEvents: off ? 'none' : 'auto',
-                            background: 'radial-gradient(ellipse 62% 78% at 74% 34%, ' + sl.tone + '3d, transparent 62%),'
-                                      + 'radial-gradient(ellipse 50% 60% at 6% 92%, ' + sl.tone + '24, transparent 64%)' }}>
+                            background: 'radial-gradient(ellipse 62% 78% at 74% 34%, ' + sl.tone + '1f, transparent 62%),'
+                                      + 'radial-gradient(ellipse 50% 60% at 6% 92%, ' + sl.tone + '14, transparent 64%)' }}>
                 <div className="hero-row">
                   <div className="hero-copy">
-                    <div style={{ display: "inline-flex", alignItems: "center", gap: 9, whiteSpace: "nowrap", padding: "7px 16px 7px 13px", background: "rgba(255,255,255,0.07)", border: "1px solid var(--ink-line)", boxShadow: "0 2px 16px rgba(0,0,0,0.18)", borderRadius: 100, marginBottom: 24, backdropFilter: "blur(8px)" }}>
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: 9, whiteSpace: "nowrap", padding: "7px 16px 7px 13px", background: "rgba(255,255,255,0.72)", border: "1px solid var(--ink-line)", boxShadow: "0 2px 14px rgba(13,148,136,0.10)", borderRadius: 100, marginBottom: 24, backdropFilter: "blur(8px)" }}>
                       <span className="pulse-dot" style={{ background: sl.tone }} />
-                      <span style={{ color: sl.key === 'brand' ? 'var(--ink-emerald)' : sl.tone, fontSize: 13, fontWeight: 700, filter: 'brightness(1.35)' }}>{sl.badge}</span>
+                      <span style={{ color: sl.key === 'brand' ? 'var(--ink-emerald)' : sl.tone, fontSize: 13, fontWeight: 700 }}>{sl.badge}</span>
                     </div>
                     <H className="hero-h1" style={{ fontWeight: 800, color: "var(--ink-label)", lineHeight: 1.28, letterSpacing: -1, marginBottom: 20 }}>
                       {sl.h1.map(heroLine)}
