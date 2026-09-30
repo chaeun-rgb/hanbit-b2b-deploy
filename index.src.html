@@ -402,7 +402,7 @@ const HERO_SLIDES = [
     h1: ['AI 시대,', '우리 조직의 |IT 역량 격차|를', '어떻게 줄일 것인가'],
     desc: ['도서와 영상을 결합한 통합 학습 환경,',
            '4,000종 콘텐츠로 직무별·수준별 맞춤 교육을 설계합니다.'],
-    primary:   { label: '무료 상담 신청하기', track: 'hero_consult_click', act: { type: 'scroll', id: '문의하기' } },
+    primary:   { label: '무료 상담 신청하기', track: 'hero_consult_click', act: { type: 'consult' } },
     secondary: { label: '과정 미리보기 →',   track: 'hero_preview_click', act: { type: 'scroll', id: '과정안내' } },
   },
   {
@@ -437,7 +437,7 @@ const HERO_SLIDES = [
     h1: ['우리 회사에 맞는 교육,', '|전담 매니저|가', '함께 설계해드립니다'],
     desc: ['직무 분석부터 커리큘럼 구성·운영·성과 리포트까지.',
            '상담과 제안서는 무료이고, 3영업일 이내 연락드립니다.'],
-    primary:   { label: '무료 상담 신청', track: 'hero_consult2_click', act: { type: 'scroll', id: '문의하기' } },
+    primary:   { label: '무료 상담 신청', track: 'hero_consult2_click', act: { type: 'consult' } },
     secondary: { label: '도입 사례 보기 →', track: 'hero_case_click', act: { type: 'scroll', id: '고객사례' } },
   },
 ];
@@ -1186,6 +1186,9 @@ function ConsentBox({ checked, onChange, items, purpose }) {
   );
 }
 
+/* 리드·상담·애널리틱스가 모두 쓰는 Apps Script 엔드포인트 */
+const GAS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzqLtrs8O-Gbc77eRTqczKCT5-5TUDFSxzE_cs42MbUUwXrbF-KtFb15wQnLqe7bJnvaw/exec';
+
 /* === 직무 선택지 ===
    리드 질을 가르는 건 회사 규모보다 '누가 신청했나'다. HRD 담당자와 현업 개발자는
    후속 제안이 완전히 다르다. 두 폼 모두 같은 목록을 쓴다. */
@@ -1198,6 +1201,137 @@ const JOB_ROLES = [
   '경영 · 임원',
   '기타',
 ];
+
+/* === 상담 신청 팝업 ===
+   히어로에서 상담 버튼을 누르면 페이지 맨 아래 폼까지 내려보내는 대신 여기서 바로 받는다.
+   본문 폼과 같은 GAS 엔드포인트를 쓰되 source로 어디서 들어왔는지 구분한다. */
+function ConsultModal({ onClose }) {
+  const [f, setF] = useState({ company: '', name: '', email: '', phone: '', role: '' });
+  const [agreed, setAgreed] = useState(false);
+  const [state, setState] = useState('idle');   // idle | submitting | success | error
+  const [err, setErr] = useState('');
+  const canSubmit = f.company && f.name && (f.email || f.phone) && agreed;
+
+  // Esc로 닫기 + 뒤 배경 스크롤 잠금
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+
+  const submit = () => {
+    if (!f.company || !f.name) { setErr('회사명과 담당자명을 입력해주세요.'); return; }
+    if (!f.email && !f.phone) { setErr('이메일과 전화번호 둘 중 하나를 입력해주세요.'); return; }
+    if (!agreed) { setErr('개인정보 수집·이용에 동의해주세요.'); return; }
+    setErr(''); setState('submitting');
+    const params = new URLSearchParams({
+      type: '상담신청',
+      timestamp: new Date().toISOString(),
+      company: f.company,
+      name: f.name,
+      contact: [f.email, f.phone].filter(Boolean).join(' / '),
+      interest: '-', headcount: '-', timing: '-',
+      // GAS에 직무·유입 위치 전용 컬럼이 없어 '추가 문의사항' 칸에 실어 보낸다
+      message: [f.role && '직무: ' + f.role, '경로: 히어로 팝업'].filter(Boolean).join('\n'),
+    });
+    fetch(GAS_ENDPOINT + '?' + params.toString(), { mode: 'no-cors' })
+      .then(() => {
+        setState('success');
+        if (typeof gtag === 'function') gtag('event', 'consult_submit', { source: 'hero_modal' });
+      })
+      .catch(() => setState('error'));
+  };
+
+  return (
+    <div className="lead-modal-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="lead-modal" role="dialog" aria-modal="true" aria-label="무료 교육 상담 신청">
+        <button className="lead-modal-close" onClick={onClose} aria-label="닫기">×</button>
+        {state !== 'success' ? (
+          <React.Fragment>
+            <div className="lead-modal-header">
+              <div style={{ fontSize: 38, marginBottom: 10 }}>💬</div>
+              <h3 style={{ fontSize: 21, fontWeight: 800, color: 'var(--color-inverse-label)', marginBottom: 8, lineHeight: 1.35 }}>
+                무료 교육 상담 신청
+              </h3>
+              <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.55)', lineHeight: 1.6 }}>
+                연락처만 남겨주시면 전담 매니저가<br/>3영업일 이내 연락드립니다
+              </p>
+            </div>
+            <div className="lead-modal-body">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 20 }}>
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-label-neutral)', display: 'block', marginBottom: 6 }}>회사명 *</label>
+                  <input className="lead-modal-input" placeholder="회사명을 입력해주세요"
+                         value={f.company} onChange={e => { setF({ ...f, company: e.target.value }); setErr(''); }} />
+                </div>
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-label-neutral)', display: 'block', marginBottom: 6 }}>담당자명 *</label>
+                  <input className="lead-modal-input" placeholder="성함을 입력해주세요"
+                         value={f.name} onChange={e => { setF({ ...f, name: e.target.value }); setErr(''); }} />
+                </div>
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-label-neutral)', display: 'block', marginBottom: 6 }}>
+                    이메일 <span style={{ fontWeight: 400, color: 'var(--color-label-assistive)' }}>(이메일 또는 전화 중 하나 필수)</span>
+                  </label>
+                  <input className="lead-modal-input" type="email" placeholder="email@company.com"
+                         value={f.email} onChange={e => { setF({ ...f, email: e.target.value }); setErr(''); }} />
+                </div>
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-label-neutral)', display: 'block', marginBottom: 6 }}>전화번호</label>
+                  <input className="lead-modal-input" type="tel" placeholder="010-0000-0000"
+                         value={f.phone} onChange={e => { setF({ ...f, phone: e.target.value }); setErr(''); }} />
+                </div>
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-label-neutral)', display: 'block', marginBottom: 6 }}>
+                    직무 <span style={{ fontWeight: 400, color: 'var(--color-label-assistive)' }}>(선택)</span>
+                  </label>
+                  <select className="lead-modal-input" value={f.role} onChange={e => setF({ ...f, role: e.target.value })}>
+                    <option value="">선택하지 않음</option>
+                    {JOB_ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+                  </select>
+                </div>
+              </div>
+              {err && <p style={{ fontSize: 13, color: '#dc2626', marginTop: -8, marginBottom: 14 }}>{err}</p>}
+              <ConsentBox
+                checked={agreed} onChange={v => { setAgreed(v); setErr(''); }}
+                items="회사명, 담당자명, 이메일 또는 전화번호, 직무(선택)"
+                purpose="기업교육 상담 및 제안 안내" />
+              <button className="lead-modal-submit" disabled={!canSubmit || state === 'submitting'} onClick={submit}>
+                {state === 'submitting' ? '신청 중...' : '무료 상담 신청하기'}
+              </button>
+              {state === 'error' && (
+                <p style={{ fontSize: 13, color: '#dc2626', marginTop: 12, textAlign: 'center' }}>
+                  전송에 실패했습니다. 02-2128-8745로 연락 주세요.
+                </p>
+              )}
+              <p style={{ fontSize: 12, color: 'var(--color-label-assistive)', marginTop: 14, textAlign: 'center', lineHeight: 1.6 }}>
+                더 자세한 내용(인원·시기·관심 분야)을 남기고 싶다면<br/>
+                <a href="#문의하기" onClick={onClose} style={{ color: 'var(--color-primary-heavy)', fontWeight: 600 }}>전체 상담 폼</a>도 있습니다
+              </p>
+            </div>
+          </React.Fragment>
+        ) : (
+          <div className="lead-success">
+            <div className="lead-success-icon">✅</div>
+            <h3 style={{ fontSize: 22, fontWeight: 800, color: 'var(--color-label-normal)', marginBottom: 12 }}>
+              상담 신청이 완료되었습니다!
+            </h3>
+            <p style={{ fontSize: 15, color: 'var(--color-label-alternative)', lineHeight: 1.7, marginBottom: 8 }}>
+              <strong>{f.company}</strong> {f.name} 님,<br/>
+              전담 매니저가 3영업일 이내 연락드리겠습니다.
+            </p>
+            <p style={{ fontSize: 13, color: 'var(--color-label-assistive)', marginBottom: 28 }}>
+              급하시면 02-2128-8745로 연락 주세요
+            </p>
+            <button className="lead-modal-submit" onClick={onClose} style={{ maxWidth: 200, margin: '0 auto' }}>확인</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 /* === 리드 캡처 모달 === */
 function LeadCaptureModal({ config, onClose }) {
@@ -1212,7 +1346,6 @@ function LeadCaptureModal({ config, onClose }) {
     setSubmitting(true);
     PromoAnalytics.trackSubmit(config.slotId, config.resourceName);
     // API로 리드 데이터 전송
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbzqLtrs8O-Gbc77eRTqczKCT5-5TUDFSxzE_cs42MbUUwXrbF-KtFb15wQnLqe7bJnvaw/exec';
     const params = new URLSearchParams({
       type: '자료다운로드',
       timestamp: new Date().toISOString(),
@@ -1224,7 +1357,7 @@ function LeadCaptureModal({ config, onClose }) {
       // GAS에 직무 전용 컬럼이 아직 없어 '추가 문의사항' 칸에 실어 보낸다
       message: lead.role ? '직무: ' + lead.role : '-',
     });
-    fetch(`${GAS_URL}?${params.toString()}`, { mode: 'no-cors' })
+    fetch(`${GAS_ENDPOINT}?${params.toString()}`, { mode: 'no-cors' })
       .then(() => {
         setSubmitting(false); setSubmitted(true);
         if (typeof gtag === 'function') gtag('event', 'download_submit', { resource_name: config.resourceName });
@@ -1317,6 +1450,7 @@ function HanbitB2BPage() {
   const [scrolled, setScrolled] = useState(false);
   const [promoSlots, setPromoSlots] = useState([]);
   const [modalConfig, setModalConfig] = useState(null);
+  const [consultOpen, setConsultOpen] = useState(false);
 
   // 프로모션 데이터 로딩
   useEffect(() => {
@@ -1388,9 +1522,17 @@ function HanbitB2BPage() {
       setModalConfig({ slotId: 'hero-' + sl.key, resourceName: a.resourceName, resourceDesc: a.resourceDesc });
     } else if (a.type === 'link') {
       window.open(a.url, '_blank', 'noopener');
+    } else if (a.type === 'consult') {
+      openConsult('hero');
     } else {
       scrollTo(a.id);
     }
+  };
+
+  // 상담 팝업 — 히어로에서는 맨 아래 폼까지 내려보내지 않고 여기서 바로 받는다
+  const openConsult = (source) => {
+    if (typeof gtag === 'function') gtag('event', 'consult_modal_open', { source });
+    setConsultOpen(true);
   };
 
   // 같은 페이지에 있으면 스크롤, 다른 페이지 섹션이면 그 페이지로 이동한다
@@ -1411,7 +1553,6 @@ function HanbitB2BPage() {
     return () => clearTimeout(t);
   }, []);
 
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbzqLtrs8O-Gbc77eRTqczKCT5-5TUDFSxzE_cs42MbUUwXrbF-KtFb15wQnLqe7bJnvaw/exec';
   const [contactError, setContactError] = useState("");
   const [contactAgreed, setContactAgreed] = useState(false);
   const handleContactSubmit = () => {
@@ -1436,7 +1577,7 @@ function HanbitB2BPage() {
       // GAS에 직무 전용 컬럼이 아직 없어 '추가 문의사항' 앞에 붙여 보낸다
       message: [formData.role && '직무: ' + formData.role, formData.message].filter(Boolean).join('\n') || '-',
     });
-    fetch(`${GAS_URL}?${params.toString()}`, { mode: 'no-cors' })
+    fetch(`${GAS_ENDPOINT}?${params.toString()}`, { mode: 'no-cors' })
       .then(() => {
         setFormState("success");
         if (typeof gtag === 'function') gtag('event', 'consult_submit', { interest: formData.interest, headcount: formData.headcount });
@@ -2234,6 +2375,18 @@ function HanbitB2BPage() {
           width: 100%; max-width: 480px; position: relative;
           animation: slideUp 0.35s ease; overflow: hidden;
           box-shadow: 0 32px 80px rgba(0,0,0,0.2);
+          /* 뒤 배경 스크롤을 잠그므로, 폼이 화면보다 길면 모달 안에서 스크롤돼야 한다 */
+          max-height: calc(100dvh - 40px); overflow-y: auto;
+        }
+        .lead-modal .lead-modal-close { position: sticky; float: right; top: 16px; right: 16px; margin-left: -36px; }
+        /* 좁은 화면에서는 팝업이 화면을 넘기 쉬워 여백을 줄인다 */
+        @media (max-width: 680px) {
+          .lead-modal-header { padding: 24px 22px 20px !important; }
+          .lead-modal-header > div:first-of-type { font-size: 30px !important; margin-bottom: 6px !important; }
+          .lead-modal-header h3 { font-size: 18.5px !important; margin-bottom: 6px !important; }
+          .lead-modal-header p { font-size: 13px !important; }
+          .lead-modal-body { padding: 20px 20px 26px !important; }
+          .lead-modal-input { padding: 12px 15px; font-size: 14.5px; }
         }
         .lead-modal-header {
           background: linear-gradient(135deg, var(--color-inverse-bg), var(--color-inverse-bg-elevated));
@@ -2312,7 +2465,7 @@ function HanbitB2BPage() {
                 <p className="page-head-desc">{ph.desc}</p>
                 <div className="page-head-cta">
                   <button className="cta-primary" data-track="pagehead_consult_click"
-                          onClick={() => scrollTo('문의하기')}
+                          onClick={() => openConsult('page_head')}
                           style={{ fontSize: 16, padding: '15px 34px' }}>무료 상담 신청</button>
                   {ph.second && (
                     <a className="cta-secondary" href={PAGES[ph.second.page].path}
@@ -3443,6 +3596,7 @@ function HanbitB2BPage() {
         </div>
       </footer>
       {/* === LEAD CAPTURE MODAL === */}
+      {consultOpen && <ConsultModal onClose={() => setConsultOpen(false)} />}
       {modalConfig && (
         <LeadCaptureModal config={modalConfig} onClose={() => setModalConfig(null)} />
       )}

@@ -185,8 +185,7 @@ const HERO_SLIDES = [{
     label: '무료 상담 신청하기',
     track: 'hero_consult_click',
     act: {
-      type: 'scroll',
-      id: '문의하기'
+      type: 'consult'
     }
   },
   secondary: {
@@ -255,8 +254,7 @@ const HERO_SLIDES = [{
     label: '무료 상담 신청',
     track: 'hero_consult2_click',
     act: {
-      type: 'scroll',
-      id: '문의하기'
+      type: 'consult'
     }
   },
   secondary: {
@@ -2307,10 +2305,307 @@ function ConsentBox({
   }, "\uAC1C\uC778\uC815\uBCF4\uCC98\uB9AC\uBC29\uCE68"))));
 }
 
+/* 리드·상담·애널리틱스가 모두 쓰는 Apps Script 엔드포인트 */
+const GAS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzqLtrs8O-Gbc77eRTqczKCT5-5TUDFSxzE_cs42MbUUwXrbF-KtFb15wQnLqe7bJnvaw/exec';
+
 /* === 직무 선택지 ===
    리드 질을 가르는 건 회사 규모보다 '누가 신청했나'다. HRD 담당자와 현업 개발자는
    후속 제안이 완전히 다르다. 두 폼 모두 같은 목록을 쓴다. */
 const JOB_ROLES = ['HRD · 교육 담당', '개발 · 엔지니어링', '기획 · PM', '데이터 · AI', '마케팅 · 영업', '경영 · 임원', '기타'];
+
+/* === 상담 신청 팝업 ===
+   히어로에서 상담 버튼을 누르면 페이지 맨 아래 폼까지 내려보내는 대신 여기서 바로 받는다.
+   본문 폼과 같은 GAS 엔드포인트를 쓰되 source로 어디서 들어왔는지 구분한다. */
+function ConsultModal({
+  onClose
+}) {
+  const [f, setF] = useState({
+    company: '',
+    name: '',
+    email: '',
+    phone: '',
+    role: ''
+  });
+  const [agreed, setAgreed] = useState(false);
+  const [state, setState] = useState('idle'); // idle | submitting | success | error
+  const [err, setErr] = useState('');
+  const canSubmit = f.company && f.name && (f.email || f.phone) && agreed;
+
+  // Esc로 닫기 + 뒤 배경 스크롤 잠금
+  useEffect(() => {
+    const onKey = e => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+  const submit = () => {
+    if (!f.company || !f.name) {
+      setErr('회사명과 담당자명을 입력해주세요.');
+      return;
+    }
+    if (!f.email && !f.phone) {
+      setErr('이메일과 전화번호 둘 중 하나를 입력해주세요.');
+      return;
+    }
+    if (!agreed) {
+      setErr('개인정보 수집·이용에 동의해주세요.');
+      return;
+    }
+    setErr('');
+    setState('submitting');
+    const params = new URLSearchParams({
+      type: '상담신청',
+      timestamp: new Date().toISOString(),
+      company: f.company,
+      name: f.name,
+      contact: [f.email, f.phone].filter(Boolean).join(' / '),
+      interest: '-',
+      headcount: '-',
+      timing: '-',
+      // GAS에 직무·유입 위치 전용 컬럼이 없어 '추가 문의사항' 칸에 실어 보낸다
+      message: [f.role && '직무: ' + f.role, '경로: 히어로 팝업'].filter(Boolean).join('\n')
+    });
+    fetch(GAS_ENDPOINT + '?' + params.toString(), {
+      mode: 'no-cors'
+    }).then(() => {
+      setState('success');
+      if (typeof gtag === 'function') gtag('event', 'consult_submit', {
+        source: 'hero_modal'
+      });
+    }).catch(() => setState('error'));
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "lead-modal-overlay",
+    onClick: e => {
+      if (e.target === e.currentTarget) onClose();
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lead-modal",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "\uBB34\uB8CC \uAD50\uC721 \uC0C1\uB2F4 \uC2E0\uCCAD"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "lead-modal-close",
+    onClick: onClose,
+    "aria-label": "\uB2EB\uAE30"
+  }, "\xD7"), state !== 'success' ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "lead-modal-header"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 38,
+      marginBottom: 10
+    }
+  }, "\uD83D\uDCAC"), /*#__PURE__*/React.createElement("h3", {
+    style: {
+      fontSize: 21,
+      fontWeight: 800,
+      color: 'var(--color-inverse-label)',
+      marginBottom: 8,
+      lineHeight: 1.35
+    }
+  }, "\uBB34\uB8CC \uAD50\uC721 \uC0C1\uB2F4 \uC2E0\uCCAD"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 14,
+      color: 'rgba(255,255,255,0.55)',
+      lineHeight: 1.6
+    }
+  }, "\uC5F0\uB77D\uCC98\uB9CC \uB0A8\uACA8\uC8FC\uC2DC\uBA74 \uC804\uB2F4 \uB9E4\uB2C8\uC800\uAC00", /*#__PURE__*/React.createElement("br", null), "3\uC601\uC5C5\uC77C \uC774\uB0B4 \uC5F0\uB77D\uB4DC\uB9BD\uB2C8\uB2E4")), /*#__PURE__*/React.createElement("div", {
+    className: "lead-modal-body"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 14,
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: 13,
+      fontWeight: 600,
+      color: 'var(--color-label-neutral)',
+      display: 'block',
+      marginBottom: 6
+    }
+  }, "\uD68C\uC0AC\uBA85 *"), /*#__PURE__*/React.createElement("input", {
+    className: "lead-modal-input",
+    placeholder: "\uD68C\uC0AC\uBA85\uC744 \uC785\uB825\uD574\uC8FC\uC138\uC694",
+    value: f.company,
+    onChange: e => {
+      setF({
+        ...f,
+        company: e.target.value
+      });
+      setErr('');
+    }
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: 13,
+      fontWeight: 600,
+      color: 'var(--color-label-neutral)',
+      display: 'block',
+      marginBottom: 6
+    }
+  }, "\uB2F4\uB2F9\uC790\uBA85 *"), /*#__PURE__*/React.createElement("input", {
+    className: "lead-modal-input",
+    placeholder: "\uC131\uD568\uC744 \uC785\uB825\uD574\uC8FC\uC138\uC694",
+    value: f.name,
+    onChange: e => {
+      setF({
+        ...f,
+        name: e.target.value
+      });
+      setErr('');
+    }
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: 13,
+      fontWeight: 600,
+      color: 'var(--color-label-neutral)',
+      display: 'block',
+      marginBottom: 6
+    }
+  }, "\uC774\uBA54\uC77C ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontWeight: 400,
+      color: 'var(--color-label-assistive)'
+    }
+  }, "(\uC774\uBA54\uC77C \uB610\uB294 \uC804\uD654 \uC911 \uD558\uB098 \uD544\uC218)")), /*#__PURE__*/React.createElement("input", {
+    className: "lead-modal-input",
+    type: "email",
+    placeholder: "email@company.com",
+    value: f.email,
+    onChange: e => {
+      setF({
+        ...f,
+        email: e.target.value
+      });
+      setErr('');
+    }
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: 13,
+      fontWeight: 600,
+      color: 'var(--color-label-neutral)',
+      display: 'block',
+      marginBottom: 6
+    }
+  }, "\uC804\uD654\uBC88\uD638"), /*#__PURE__*/React.createElement("input", {
+    className: "lead-modal-input",
+    type: "tel",
+    placeholder: "010-0000-0000",
+    value: f.phone,
+    onChange: e => {
+      setF({
+        ...f,
+        phone: e.target.value
+      });
+      setErr('');
+    }
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: 13,
+      fontWeight: 600,
+      color: 'var(--color-label-neutral)',
+      display: 'block',
+      marginBottom: 6
+    }
+  }, "\uC9C1\uBB34 ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontWeight: 400,
+      color: 'var(--color-label-assistive)'
+    }
+  }, "(\uC120\uD0DD)")), /*#__PURE__*/React.createElement("select", {
+    className: "lead-modal-input",
+    value: f.role,
+    onChange: e => setF({
+      ...f,
+      role: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "\uC120\uD0DD\uD558\uC9C0 \uC54A\uC74C"), JOB_ROLES.map(r => /*#__PURE__*/React.createElement("option", {
+    key: r,
+    value: r
+  }, r))))), err && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 13,
+      color: '#dc2626',
+      marginTop: -8,
+      marginBottom: 14
+    }
+  }, err), /*#__PURE__*/React.createElement(ConsentBox, {
+    checked: agreed,
+    onChange: v => {
+      setAgreed(v);
+      setErr('');
+    },
+    items: "\uD68C\uC0AC\uBA85, \uB2F4\uB2F9\uC790\uBA85, \uC774\uBA54\uC77C \uB610\uB294 \uC804\uD654\uBC88\uD638, \uC9C1\uBB34(\uC120\uD0DD)",
+    purpose: "\uAE30\uC5C5\uAD50\uC721 \uC0C1\uB2F4 \uBC0F \uC81C\uC548 \uC548\uB0B4"
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "lead-modal-submit",
+    disabled: !canSubmit || state === 'submitting',
+    onClick: submit
+  }, state === 'submitting' ? '신청 중...' : '무료 상담 신청하기'), state === 'error' && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 13,
+      color: '#dc2626',
+      marginTop: 12,
+      textAlign: 'center'
+    }
+  }, "\uC804\uC1A1\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4. 02-2128-8745\uB85C \uC5F0\uB77D \uC8FC\uC138\uC694."), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      color: 'var(--color-label-assistive)',
+      marginTop: 14,
+      textAlign: 'center',
+      lineHeight: 1.6
+    }
+  }, "\uB354 \uC790\uC138\uD55C \uB0B4\uC6A9(\uC778\uC6D0\xB7\uC2DC\uAE30\xB7\uAD00\uC2EC \uBD84\uC57C)\uC744 \uB0A8\uAE30\uACE0 \uC2F6\uB2E4\uBA74", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("a", {
+    href: "#\uBB38\uC758\uD558\uAE30",
+    onClick: onClose,
+    style: {
+      color: 'var(--color-primary-heavy)',
+      fontWeight: 600
+    }
+  }, "\uC804\uCCB4 \uC0C1\uB2F4 \uD3FC"), "\uB3C4 \uC788\uC2B5\uB2C8\uB2E4"))) : /*#__PURE__*/React.createElement("div", {
+    className: "lead-success"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lead-success-icon"
+  }, "\u2705"), /*#__PURE__*/React.createElement("h3", {
+    style: {
+      fontSize: 22,
+      fontWeight: 800,
+      color: 'var(--color-label-normal)',
+      marginBottom: 12
+    }
+  }, "\uC0C1\uB2F4 \uC2E0\uCCAD\uC774 \uC644\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4!"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 15,
+      color: 'var(--color-label-alternative)',
+      lineHeight: 1.7,
+      marginBottom: 8
+    }
+  }, /*#__PURE__*/React.createElement("strong", null, f.company), " ", f.name, " \uB2D8,", /*#__PURE__*/React.createElement("br", null), "\uC804\uB2F4 \uB9E4\uB2C8\uC800\uAC00 3\uC601\uC5C5\uC77C \uC774\uB0B4 \uC5F0\uB77D\uB4DC\uB9AC\uACA0\uC2B5\uB2C8\uB2E4."), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 13,
+      color: 'var(--color-label-assistive)',
+      marginBottom: 28
+    }
+  }, "\uAE09\uD558\uC2DC\uBA74 02-2128-8745\uB85C \uC5F0\uB77D \uC8FC\uC138\uC694"), /*#__PURE__*/React.createElement("button", {
+    className: "lead-modal-submit",
+    onClick: onClose,
+    style: {
+      maxWidth: 200,
+      margin: '0 auto'
+    }
+  }, "\uD655\uC778"))));
+}
 
 /* === 리드 캡처 모달 === */
 function LeadCaptureModal({
@@ -2332,7 +2627,6 @@ function LeadCaptureModal({
     setSubmitting(true);
     PromoAnalytics.trackSubmit(config.slotId, config.resourceName);
     // API로 리드 데이터 전송
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbzqLtrs8O-Gbc77eRTqczKCT5-5TUDFSxzE_cs42MbUUwXrbF-KtFb15wQnLqe7bJnvaw/exec';
     const params = new URLSearchParams({
       type: '자료다운로드',
       timestamp: new Date().toISOString(),
@@ -2345,7 +2639,7 @@ function LeadCaptureModal({
       // GAS에 직무 전용 컬럼이 아직 없어 '추가 문의사항' 칸에 실어 보낸다
       message: lead.role ? '직무: ' + lead.role : '-'
     });
-    fetch(`${GAS_URL}?${params.toString()}`, {
+    fetch(`${GAS_ENDPOINT}?${params.toString()}`, {
       mode: 'no-cors'
     }).then(() => {
       setSubmitting(false);
@@ -2539,6 +2833,7 @@ function HanbitB2BPage() {
   const [scrolled, setScrolled] = useState(false);
   const [promoSlots, setPromoSlots] = useState([]);
   const [modalConfig, setModalConfig] = useState(null);
+  const [consultOpen, setConsultOpen] = useState(false);
 
   // 프로모션 데이터 로딩
   useEffect(() => {
@@ -2629,9 +2924,19 @@ function HanbitB2BPage() {
       });
     } else if (a.type === 'link') {
       window.open(a.url, '_blank', 'noopener');
+    } else if (a.type === 'consult') {
+      openConsult('hero');
     } else {
       scrollTo(a.id);
     }
+  };
+
+  // 상담 팝업 — 히어로에서는 맨 아래 폼까지 내려보내지 않고 여기서 바로 받는다
+  const openConsult = source => {
+    if (typeof gtag === 'function') gtag('event', 'consult_modal_open', {
+      source
+    });
+    setConsultOpen(true);
   };
 
   // 같은 페이지에 있으면 스크롤, 다른 페이지 섹션이면 그 페이지로 이동한다
@@ -2658,7 +2963,6 @@ function HanbitB2BPage() {
     }), 260);
     return () => clearTimeout(t);
   }, []);
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbzqLtrs8O-Gbc77eRTqczKCT5-5TUDFSxzE_cs42MbUUwXrbF-KtFb15wQnLqe7bJnvaw/exec';
   const [contactError, setContactError] = useState("");
   const [contactAgreed, setContactAgreed] = useState(false);
   const handleContactSubmit = () => {
@@ -2686,7 +2990,7 @@ function HanbitB2BPage() {
       // GAS에 직무 전용 컬럼이 아직 없어 '추가 문의사항' 앞에 붙여 보낸다
       message: [formData.role && '직무: ' + formData.role, formData.message].filter(Boolean).join('\n') || '-'
     });
-    fetch(`${GAS_URL}?${params.toString()}`, {
+    fetch(`${GAS_ENDPOINT}?${params.toString()}`, {
       mode: 'no-cors'
     }).then(() => {
       setFormState("success");
@@ -3491,6 +3795,18 @@ function HanbitB2BPage() {
           width: 100%; max-width: 480px; position: relative;
           animation: slideUp 0.35s ease; overflow: hidden;
           box-shadow: 0 32px 80px rgba(0,0,0,0.2);
+          /* 뒤 배경 스크롤을 잠그므로, 폼이 화면보다 길면 모달 안에서 스크롤돼야 한다 */
+          max-height: calc(100dvh - 40px); overflow-y: auto;
+        }
+        .lead-modal .lead-modal-close { position: sticky; float: right; top: 16px; right: 16px; margin-left: -36px; }
+        /* 좁은 화면에서는 팝업이 화면을 넘기 쉬워 여백을 줄인다 */
+        @media (max-width: 680px) {
+          .lead-modal-header { padding: 24px 22px 20px !important; }
+          .lead-modal-header > div:first-of-type { font-size: 30px !important; margin-bottom: 6px !important; }
+          .lead-modal-header h3 { font-size: 18.5px !important; margin-bottom: 6px !important; }
+          .lead-modal-header p { font-size: 13px !important; }
+          .lead-modal-body { padding: 20px 20px 26px !important; }
+          .lead-modal-input { padding: 12px 15px; font-size: 14.5px; }
         }
         .lead-modal-header {
           background: linear-gradient(135deg, var(--color-inverse-bg), var(--color-inverse-bg-elevated));
@@ -3584,7 +3900,7 @@ function HanbitB2BPage() {
     }, /*#__PURE__*/React.createElement("button", {
       className: "cta-primary",
       "data-track": "pagehead_consult_click",
-      onClick: () => scrollTo('문의하기'),
+      onClick: () => openConsult('page_head'),
       style: {
         fontSize: 16,
         padding: '15px 34px'
@@ -6845,7 +7161,9 @@ function HanbitB2BPage() {
   }), /*#__PURE__*/React.createElement("path", {
     d: "M14.3 11.8 17 9.4l-2.7-2.4-9.4 8.3z",
     opacity: ".6"
-  })), "Google Play"))))), modalConfig && /*#__PURE__*/React.createElement(LeadCaptureModal, {
+  })), "Google Play"))))), consultOpen && /*#__PURE__*/React.createElement(ConsultModal, {
+    onClose: () => setConsultOpen(false)
+  }), modalConfig && /*#__PURE__*/React.createElement(LeadCaptureModal, {
     config: modalConfig,
     onClose: () => setModalConfig(null)
   }));
