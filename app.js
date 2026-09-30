@@ -3236,7 +3236,11 @@ function HanbitB2BPage() {
         }
         .hero-pane { flex: 0 0 100%; min-width: 0; position: relative; }
         /* 오른쪽 위 옅은 면 — 좌우 비대칭의 축 */
-        .hero-tint { position: absolute; top: 0; right: 0; width: 44%; height: 76%; pointer-events: none; }
+        .hero-tint {
+          position: absolute; top: 0; right: 0; width: 44%; height: 88%; pointer-events: none;
+          -webkit-mask-image: linear-gradient(#000 62%, transparent 100%);
+          mask-image: linear-gradient(#000 62%, transparent 100%);
+        }
         @media (max-width: 991px) { .hero-tint { width: 54%; height: 34%; } }
         .hero-row {
           position: relative; z-index: 2;
@@ -3250,18 +3254,19 @@ function HanbitB2BPage() {
           border-bottom: 2px solid currentColor; padding-bottom: 5px; word-break: keep-all;
         }
         .hero-split { width: 100%; margin-top: clamp(24px, 3vw, 34px); display: grid; grid-template-columns: 1fr; gap: 28px; }
+        .hero-lead { min-width: 0; }
         .hero-h1 { min-width: 0; }
         .hero-aside { min-width: 0; }
-        .hero-desc { font-size: 16.5px; line-height: 1.7; color: var(--ink-dim); margin: 0 0 20px; word-break: keep-all; }
+        .hero-desc { font-size: 16.5px; line-height: 1.7; color: var(--ink-dim); margin: 20px 0 0; max-width: 30em; word-break: keep-all; }
         .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
         .hero-ctas .cta-primary { font-size: 16px; padding: 16px 30px; }
         .hero-ctas .cta-secondary { font-size: 15px; padding: 16px 22px; }
 
         /* 비주얼: 440×480 상자를 통째로 축소해 오른쪽 열에 얹고 화면 밖으로 조금 흘려보낸다 */
-        .hero-visual { position: relative; height: 356px; margin-bottom: 20px; }
+        .hero-visual { position: relative; height: 292px; margin-bottom: 22px; }
         .hero-visual-in {
           position: absolute; top: 0; right: -36px; width: 440px; height: 480px;
-          transform: scale(0.74); transform-origin: top right;
+          transform: scale(0.61); transform-origin: top right;
         }
 
         /* 하단 지표 — 어두운 띠가 아니라 헤어라인 위 4칸 */
@@ -3291,9 +3296,8 @@ function HanbitB2BPage() {
           /* 모바일에서도 비주얼을 보여준다 — 방문자의 93%가 여기에 있다.
              다만 첫 화면은 문구와 CTA가 차지해야 하므로 비주얼을 CTA 뒤로 보낸다. */
           .hero-aside { display: flex; flex-direction: column; }
-          .hero-desc { order: 1; }
-          .hero-ctas { order: 2; }
-          .hero-visual { order: 3; height: 214px; overflow: hidden; margin: 22px 0 0; }
+          .hero-ctas { order: 1; }
+          .hero-visual { order: 2; height: 214px; overflow: hidden; margin: 22px 0 0; }
           .hero-visual-in { right: auto; left: 0; transform: scale(0.44); transform-origin: top left; }
           .hero-visual .shot-card:hover, .hero-visual .case-tile:hover { transform: none; }
         }
@@ -4189,6 +4193,8 @@ function HanbitB2BPage() {
       }
     }, sl.badge), /*#__PURE__*/React.createElement("div", {
       className: "hero-split"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "hero-lead"
     }, /*#__PURE__*/React.createElement(H, {
       className: "hero-h1",
       style: {
@@ -4198,17 +4204,17 @@ function HanbitB2BPage() {
         letterSpacing: -2,
         margin: 0
       }
-    }, sl.h1.map(heroLine)), /*#__PURE__*/React.createElement("div", {
+    }, sl.h1.map(heroLine)), /*#__PURE__*/React.createElement("p", {
+      className: "hero-desc"
+    }, sl.desc.map((d, di) => /*#__PURE__*/React.createElement(React.Fragment, {
+      key: di
+    }, di > 0 && ' ', d)))), /*#__PURE__*/React.createElement("div", {
       className: "hero-aside"
     }, /*#__PURE__*/React.createElement("div", {
       className: "hero-visual"
     }, /*#__PURE__*/React.createElement("div", {
       className: "hero-visual-in"
-    }, /*#__PURE__*/React.createElement(Visual, null))), /*#__PURE__*/React.createElement("p", {
-      className: "hero-desc"
-    }, sl.desc.map((d, di) => /*#__PURE__*/React.createElement(React.Fragment, {
-      key: di
-    }, di > 0 && ' ', d))), /*#__PURE__*/React.createElement("div", _extends({
+    }, /*#__PURE__*/React.createElement(Visual, null))), /*#__PURE__*/React.createElement("div", _extends({
       className: "hero-ctas"
     }, heroHover), /*#__PURE__*/React.createElement("button", {
       className: "cta-primary",
