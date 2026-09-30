@@ -1306,6 +1306,12 @@ function LeadCaptureModal({ config, onClose }) {
 function HanbitB2BPage() {
   const [activeTab, setActiveTab] = useState("비개발 직군");
   const [openFaq, setOpenFaq] = useState(null);
+  // 레벨별 학습 경로 — 페이지의 본체라 PC에선 펼쳐둔다.
+  // 모바일은 세 단계를 다 펼치면 10,900px이 넘어 접어둔 채 시작한다.
+  const [roadmapOpen, setRoadmapOpen] = useState(false);
+  useEffect(() => {
+    setRoadmapOpen(window.matchMedia('(min-width: 992px)').matches);
+  }, []);
   const [formData, setFormData] = useState({ company: "", name: "", email: "", phone: "", role: "", interest: "", headcount: "", timing: "", message: "" });
   const [formState, setFormState] = useState("idle"); // idle | submitting | success | error
   const [scrolled, setScrolled] = useState(false);
@@ -2928,7 +2934,8 @@ function HanbitB2BPage() {
               ],
             },
           ].map((tier, ti) => (
-            <details key={ti} className="rm-row" style={{ borderTop: ti > 0 ? '1px solid var(--color-line-normal)' : 'none' }}>
+            <details key={ti + (roadmapOpen ? '-o' : '-c')} className="rm-row" open={roadmapOpen}
+                     style={{ borderTop: ti > 0 ? '1px solid var(--color-line-normal)' : 'none' }}>
               {/* 레벨 헤더 = 토글 버튼 */}
               <summary className="rm-rail" style={{ background: tier.color }}>
                 <div style={{ fontSize: 22, fontWeight: 900, color: '#fff', letterSpacing: -0.5, marginBottom: 6 }}>{tier.lvl}</div>
@@ -3162,7 +3169,7 @@ function HanbitB2BPage() {
       {/* === PROCESS === */}
       <PageOnly on={'cases'}>
       <section className="section-pad" style={{ maxWidth: 1200, margin: "0 auto" }}>
-        <Toggle title="도입 프로세스" summary="상담 → 설계 → 운영 → 성과 리포트">
+        <Toggle title="도입 프로세스" summary="상담 → 설계 → 운영 → 성과 리포트" defaultOpen>
         <div className="grid-4">
           {processSteps.map((ps, i) => (
             <div key={i} className="process-card">

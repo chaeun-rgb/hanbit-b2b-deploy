@@ -2518,6 +2518,12 @@ function LeadCaptureModal({
 function HanbitB2BPage() {
   const [activeTab, setActiveTab] = useState("비개발 직군");
   const [openFaq, setOpenFaq] = useState(null);
+  // 레벨별 학습 경로 — 페이지의 본체라 PC에선 펼쳐둔다.
+  // 모바일은 세 단계를 다 펼치면 10,900px이 넘어 접어둔 채 시작한다.
+  const [roadmapOpen, setRoadmapOpen] = useState(false);
+  useEffect(() => {
+    setRoadmapOpen(window.matchMedia('(min-width: 992px)').matches);
+  }, []);
   const [formData, setFormData] = useState({
     company: "",
     name: "",
@@ -5330,8 +5336,9 @@ function HanbitB2BPage() {
       }]
     }]
   }].map((tier, ti) => /*#__PURE__*/React.createElement("details", {
-    key: ti,
+    key: ti + (roadmapOpen ? '-o' : '-c'),
     className: "rm-row",
+    open: roadmapOpen,
     style: {
       borderTop: ti > 0 ? '1px solid var(--color-line-normal)' : 'none'
     }
@@ -6102,7 +6109,8 @@ function HanbitB2BPage() {
     }
   }, /*#__PURE__*/React.createElement(Toggle, {
     title: "\uB3C4\uC785 \uD504\uB85C\uC138\uC2A4",
-    summary: "\uC0C1\uB2F4 \u2192 \uC124\uACC4 \u2192 \uC6B4\uC601 \u2192 \uC131\uACFC \uB9AC\uD3EC\uD2B8"
+    summary: "\uC0C1\uB2F4 \u2192 \uC124\uACC4 \u2192 \uC6B4\uC601 \u2192 \uC131\uACFC \uB9AC\uD3EC\uD2B8",
+    defaultOpen: true
   }, /*#__PURE__*/React.createElement("div", {
     className: "grid-4"
   }, processSteps.map((ps, i) => /*#__PURE__*/React.createElement("div", {
