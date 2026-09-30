@@ -5,3 +5,6 @@ build_backup_single.mjs
 pages.config.mjs
 index_backup_*
 *.py
+
+# 리뷰 의뢰서 (배포 불필요)
+DESIGN_REVIEW_BRIEF.md
