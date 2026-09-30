@@ -54,32 +54,64 @@ const SECTION_PAGE = {
   '고객사례': 'cases'
 };
 
-/* 하위 페이지 상단 — 히어로 롤링 대신 가벼운 제목 띠 */
+/* 하위 페이지 상단 히어로.
+   제목은 바로 아래 첫 섹션 h2와 겹치지 않게 다르게 쓴다 — 같은 문장이 두 번 나오면
+   페이지가 시작하다 만 것처럼 보인다. */
 const PAGE_HEADS = {
   online: {
     eyebrow: '온라인 교육',
-    title: '도서와 영상을 결합한 |통합 학습 환경|',
-    desc: '4,000종 IT 콘텐츠와 베스트셀러 저자 직강으로, 직무별·수준별 학습을 설계합니다.'
+    visual: 'brand',
+    title: '4,000종 IT 콘텐츠를 |우리 팀 학습 경로|로',
+    desc: '도서와 영상을 한 줄기로 엮어, 직무별·수준별 커리큘럼으로 설계합니다.',
+    chips: ['도서 + 영상 통합', '저자 직강 112명+', '학습 현황 리포트'],
+    second: {
+      label: '과정 살펴보기 →',
+      page: 'curriculum'
+    }
   },
   offline: {
     eyebrow: '오프라인 교육',
-    title: '우리 회사 업무로 실습하는 |맞춤 집합 교육|',
-    desc: '산업·직무 과제를 그대로 실습 주제로 가져옵니다. 사내 강의장부터 외부 장소까지 운영합니다.'
+    visual: 'offline',
+    title: '교재 예제가 아니라 |우리 업무|로 실습합니다',
+    desc: '산업·직무 과제를 그대로 실습 주제로 가져옵니다. 사내 강의장부터 외부 장소까지 운영합니다.',
+    chips: ['과제 기반 설계', '사내·외부 장소', '전담 매니저 동행'],
+    second: {
+      label: '도입 사례 보기 →',
+      page: 'cases'
+    }
   },
   curriculum: {
     eyebrow: '과정 안내',
-    title: '레벨별 학습 경로를 |한눈에|',
-    desc: '입문부터 전문가까지, 어떤 순서로 무엇을 배우면 되는지 정리했습니다.'
+    visual: 'curriculum',
+    title: '무엇을 |어떤 순서|로 배울지 정리했습니다',
+    desc: '입문부터 전문가까지 네 단계로 나눠, 직무와 현재 수준에 맞는 경로를 제안합니다.',
+    chips: ['입문 ~ 전문가 4단계', 'AI · 개발 · 데이터 · 인프라', '맞춤 조합 가능'],
+    second: {
+      label: '수준 진단하기 →',
+      page: 'diagnosis'
+    }
   },
   diagnosis: {
     eyebrow: 'AI 진단',
+    visual: 'diagnosis',
     title: '우리 조직의 AI 활용 수준은 |몇 단계|일까요',
-    desc: '20개 문항 3분 진단으로 4단계 중 현재 위치를 확인하고, 수준에 맞는 커리큘럼을 받아보세요.'
+    desc: '20개 문항에 답하면 4단계로 진단하고, 수준에 맞는 커리큘럼을 바로 제안해드립니다.',
+    chips: ['20문항 · 약 3분', '로그인 불필요', '단계별 커리큘럼 매칭'],
+    second: {
+      label: '과정 살펴보기 →',
+      page: 'curriculum'
+    }
   },
   cases: {
     eyebrow: '고객 사례',
-    title: '이런 고민을 가진 기업이 |찾아왔습니다|',
-    desc: '업종과 규모가 다른 조직들이 어떤 문제로 시작해 어떻게 풀었는지 정리했습니다.'
+    visual: 'cases',
+    title: '먼저 도입한 기업들은 |어떻게 풀었을까요|',
+    desc: '업종과 규모가 다른 조직들이 어떤 문제로 시작해 무엇을 바꿨는지 정리했습니다.',
+    chips: ['업종별 도입 사례', '상담 → 설계 → 운영', '성과 리포트 제공'],
+    second: {
+      label: '오프라인 교육 보기 →',
+      page: 'offline'
+    }
   }
 };
 const NAV_ITEMS = [{
@@ -1950,11 +1982,234 @@ function HeroVisualConsult() {
     }
   }, "\uACAC\uC801\xB7\uC77C\uC815 \uD3EC\uD568\uD574 \uBCF4\uB0B4\uB4DC\uB9BD\uB2C8\uB2E4")))));
 }
+
+/* === 하위 페이지 전용 비주얼 === */
+function HeroVisualOffline() {
+  const shots = [{
+    src: 'refs/itcen-photo.jpg',
+    cap: '아이티센 · 사내 집합 교육',
+    st: {
+      top: 30,
+      right: 0,
+      width: 300,
+      rotate: '2deg'
+    }
+  }, {
+    src: 'refs/koryo-photo.jpg',
+    cap: '고려아카데미 · 실습 워크숍',
+    st: {
+      top: 168,
+      left: -24,
+      width: 268,
+      rotate: '-3deg'
+    }
+  }, {
+    src: 'refs/kepcosolar-photo.jpg',
+    cap: '한전솔라 · 현장 교육',
+    st: {
+      bottom: 14,
+      right: 26,
+      width: 246,
+      rotate: '1.5deg'
+    }
+  }];
+  return /*#__PURE__*/React.createElement(React.Fragment, null, shots.map((p, i) => {
+    const {
+      rotate,
+      ...pos
+    } = p.st;
+    return /*#__PURE__*/React.createElement("figure", {
+      key: i,
+      className: "shot-card",
+      style: {
+        ...pos,
+        transform: 'rotate(' + rotate + ')',
+        zIndex: i + 1
+      }
+    }, /*#__PURE__*/React.createElement("img", {
+      src: p.src,
+      alt: p.cap,
+      loading: "lazy"
+    }), /*#__PURE__*/React.createElement("figcaption", null, p.cap));
+  }));
+}
+function HeroVisualCurriculum() {
+  const tiers = [{
+    lv: '01',
+    n: '이해',
+    s: 'AI 활용',
+    c: '#0d9488',
+    w: '100%',
+    cnt: '9개 과정'
+  }, {
+    lv: '02',
+    n: '적용',
+    s: 'AI 구축',
+    c: '#0ea5e9',
+    w: '86%',
+    cnt: '15개 과정'
+  }, {
+    lv: '03',
+    n: '창조',
+    s: '실전 CDL',
+    c: '#6366f1',
+    w: '72%',
+    cnt: '1개 과정'
+  }, {
+    lv: '04',
+    n: '전문가',
+    s: '사내 전파',
+    c: '#f59e0b',
+    w: '58%',
+    cnt: '맞춤 설계'
+  }];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "ai-panel",
+    style: {
+      position: 'absolute',
+      top: 44,
+      left: '50%',
+      transform: 'translateX(-50%)',
+      width: 372,
+      zIndex: 1,
+      boxShadow: '0 30px 70px rgba(3,7,18,0.14)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ai-panel-inner"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 800,
+      letterSpacing: 1,
+      color: 'var(--color-label-assistive)',
+      marginBottom: 14
+    }
+  }, "COURSE ROADMAP"), tiers.map((t, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      marginBottom: i < tiers.length - 1 ? 14 : 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'baseline',
+      gap: 8,
+      marginBottom: 6
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 10,
+      fontWeight: 800,
+      color: t.c,
+      fontVariantNumeric: 'tabular-nums'
+    }
+  }, t.lv), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13.5,
+      fontWeight: 800,
+      color: 'var(--color-label-strong)'
+    }
+  }, t.n), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      color: 'var(--color-label-alternative)'
+    }
+  }, t.s), /*#__PURE__*/React.createElement("span", {
+    style: {
+      marginLeft: 'auto',
+      fontSize: 11,
+      fontWeight: 700,
+      color: t.c
+    }
+  }, t.cnt)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 8,
+      borderRadius: 100,
+      background: 'var(--color-fill-normal)',
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "skill-fill",
+    style: {
+      width: t.w,
+      height: '100%',
+      borderRadius: 100,
+      background: t.c
+    }
+  }))))));
+}
+function HeroVisualCases() {
+  const refs = [{
+    logo: 'refs/itcen-global-logo.png',
+    name: '아이티센글로벌'
+  }, {
+    logo: 'refs/koryo-logo.png',
+    name: '고려아카데미'
+  }, {
+    logo: 'refs/kepcosolar-logo.png',
+    name: '한전솔라'
+  }, {
+    logo: 'refs/gwtp-logo.png',
+    name: '강원테크노파크'
+  }, {
+    logo: 'refs/wizit-logo.png',
+    name: '위즈아이티'
+  }];
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "case-grid"
+  }, refs.map((r, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: "case-tile"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: r.logo,
+    alt: r.name,
+    loading: "lazy"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "case-tile case-tile-more"
+  }, "\uC678 160+")), /*#__PURE__*/React.createElement("div", {
+    className: "hero-float-card card-3",
+    style: {
+      bottom: 6,
+      left: -18,
+      width: 232,
+      zIndex: 3
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 600,
+      color: 'var(--color-label-alternative)',
+      marginBottom: 6
+    }
+  }, "\uD3C9\uADE0 \uAD50\uC721 \uC774\uC218\uC728"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'baseline',
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 30,
+      fontWeight: 800,
+      color: 'var(--color-primary-heavy)',
+      letterSpacing: -1
+    }
+  }, "94%"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      fontWeight: 700,
+      color: 'var(--color-status-positive)'
+    }
+  }, "\uC5C5\uACC4 \uD3C9\uADE0 \uB300\uBE44 \u25B222%p"))));
+}
 const HERO_VISUALS = {
   brand: HeroVisualBrand,
   resource: HeroVisualResource,
   diagnosis: HeroVisualDiagnosis,
-  consult: HeroVisualConsult
+  consult: HeroVisualConsult,
+  offline: HeroVisualOffline,
+  curriculum: HeroVisualCurriculum,
+  cases: HeroVisualCases
 };
 
 /* === 접기/펼치기 토글 ===
@@ -2502,31 +2757,104 @@ function HanbitB2BPage() {
         /* 고정 네비에 제목이 가리지 않도록 */
         section[id] { scroll-margin-top: 76px; }
 
-        /* === 하위 페이지 상단 띠 === */
+        /* === 하위 페이지 상단 히어로 ===
+           히어로와 같은 시각 언어(오로라·격자·틸)를 쓰되 한 단 낮은 높이로. */
         .page-head {
-          background: linear-gradient(168deg, #ffffff 0%, #f4fbfa 52%, #eef8f6 100%);
+          --ink-label: #06131a;
+          --ink-emerald: #0d8579;
+          position: relative; overflow: hidden;
+          background: linear-gradient(168deg, #ffffff 0%, #f4fbfa 48%, #eaf6f4 100%);
           border-bottom: 1px solid rgba(13,148,136,0.12);
-          padding: 116px 20px 64px;
+          padding: 104px 20px 60px;
         }
-        .page-head-in { max-width: 1200px; margin: 0 auto; }
+        .page-head::after {
+          content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+          background-image:
+            linear-gradient(rgba(13,148,136,0.07) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(13,148,136,0.07) 1px, transparent 1px);
+          background-size: 34px 34px;
+          -webkit-mask-image: radial-gradient(ellipse 80% 80% at 60% 40%, #000 0%, transparent 76%);
+          mask-image: radial-gradient(ellipse 80% 80% at 60% 40%, #000 0%, transparent 76%);
+        }
+        .page-head-in {
+          position: relative; z-index: 3;
+          max-width: 1200px; margin: 0 auto;
+          display: flex; align-items: center; gap: 48px;
+        }
+        .page-head-copy { flex: 1; min-width: 0; }
+        .page-head-visual { flex: 0 0 430px; height: 448px; position: relative; display: none; }
+        @media (min-width: 992px) { .page-head-visual { display: block; } }
         .page-head-eyebrow {
-          font-size: 13px; font-weight: 800; letter-spacing: 1px;
-          color: #0d8579; margin-bottom: 14px;
+          display: inline-flex; align-items: center; gap: 8px;
+          padding: 7px 15px 7px 12px; margin-bottom: 20px;
+          background: rgba(255,255,255,0.78); border: 1px solid rgba(13,148,136,0.20);
+          box-shadow: 0 2px 14px rgba(13,148,136,0.10); border-radius: 100px;
+          font-size: 12.5px; font-weight: 800; letter-spacing: 0.2px; color: #0d8579;
+          backdrop-filter: blur(8px);
         }
         .page-head-title {
-          font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1.3;
-          color: #06131a; margin: 0 0 16px; max-width: 760px;
+          font-size: 32px; font-weight: 800; letter-spacing: -1px; line-height: 1.3;
+          color: #06131a; margin: 0 0 16px; max-width: 620px;
+          word-break: keep-all; overflow-wrap: break-word; text-wrap: balance;
         }
         .page-head-desc {
           font-size: 17px; line-height: 1.7; color: rgba(28,44,52,0.76);
-          margin: 0 0 30px; max-width: 640px;
+          margin: 0 0 28px; max-width: 560px;
         }
-        @media (min-width: 768px) { .page-head-title { font-size: 42px; } }
+        .page-head-cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        .page-head-cta .cta-secondary { display: inline-flex; align-items: center; }
+        .page-chips {
+          display: flex; flex-wrap: wrap; gap: 8px;
+          list-style: none; margin: 26px 0 0; padding: 0;
+        }
+        .page-chip {
+          font-size: 12.5px; font-weight: 600; color: var(--color-primary-heavy);
+          background: rgba(13,148,136,0.09); border: 1px solid rgba(13,148,136,0.16);
+          padding: 6px 13px; border-radius: 100px;
+        }
+        @media (min-width: 768px) { .page-head-title { font-size: 40px; } }
         @media (max-width: 680px) {
-          .page-head { padding: 96px 20px 44px; }
-          .page-head-title { font-size: 27px; }
-          .page-head-desc { font-size: 15.5px; margin-bottom: 24px; }
-          .page-head .cta-primary { width: 100%; }
+          .page-head { padding: 88px 20px 44px; }
+          .page-head-title { font-size: 26px; }
+          .page-head-desc { font-size: 15.5px; margin-bottom: 22px; }
+          .page-head-cta { gap: 10px; }
+          .page-head-cta .cta-primary, .page-head-cta .cta-secondary { width: 100%; justify-content: center; text-align: center; }
+          .page-chips { margin-top: 20px; gap: 6px; }
+          .page-chip { font-size: 11.5px; padding: 5px 11px; }
+        }
+
+        /* 오프라인 — 현장 사진 콜라주 */
+        .shot-card {
+          position: absolute; margin: 0; border-radius: 14px; overflow: hidden;
+          background: #fff; padding: 8px 8px 0;
+          border: 1px solid rgba(13,148,136,0.14);
+          box-shadow: 0 14px 38px rgba(3,7,18,0.12);
+          transition: transform .35s ease;
+        }
+        .shot-card img { display: block; width: 100%; height: 132px; object-fit: cover; border-radius: 9px; }
+        .shot-card figcaption {
+          font-size: 11px; font-weight: 600; color: var(--color-label-alternative);
+          padding: 8px 4px 9px; white-space: nowrap;
+        }
+        .shot-card:hover { transform: translateY(-5px) rotate(0deg) !important; z-index: 9 !important; }
+
+        /* 고객 사례 — 로고 타일 */
+        .case-grid {
+          position: absolute; top: 34px; right: 0; width: 396px;
+          display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+        }
+        .case-tile {
+          aspect-ratio: 3 / 2; border-radius: 14px; background: #fff;
+          border: 1px solid rgba(13,148,136,0.14);
+          box-shadow: 0 8px 26px rgba(3,7,18,0.07);
+          display: flex; align-items: center; justify-content: center; padding: 14px;
+          transition: transform .25s ease, box-shadow .25s ease;
+        }
+        .case-tile:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(3,7,18,0.11); }
+        .case-tile img { max-width: 100%; max-height: 40px; object-fit: contain; filter: grayscale(1) opacity(0.66); }
+        .case-tile-more {
+          font-size: 13px; font-weight: 800; color: var(--color-primary-heavy);
+          background: var(--color-primary-tint); border-color: rgba(13,148,136,0.22);
         }
 
         /* === 히어로 롤링 ===
@@ -3076,11 +3404,11 @@ function HanbitB2BPage() {
         .form-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
         @media (min-width: 768px) { .form-grid { grid-template-columns: 1fr 1fr; } }
 
-        .hero-h1 { font-size: 32px; }
+        .hero-h1 { font-size: 32px; word-break: keep-all; overflow-wrap: break-word; }
         @media (min-width: 768px) { .hero-h1 { font-size: 40px; } }
         @media (min-width: 1200px) { .hero-h1 { font-size: 48px; } }
 
-        .section-h2 { font-size: 28px; }
+        .section-h2 { font-size: 28px; word-break: keep-all; overflow-wrap: break-word; }
         @media (min-width: 768px) { .section-h2 { font-size: 32px; } }
         @media (min-width: 1200px) { .section-h2 { font-size: 36px; } }
 
@@ -3221,28 +3549,57 @@ function HanbitB2BPage() {
       if (typeof gtag === 'function') gtag('event', 'gnb_consult_click');
       scrollTo("문의하기");
     }
-  }, "\uBB34\uB8CC \uC0C1\uB2F4 \uC2E0\uCCAD"))), PAGE !== 'home' && PAGE_HEADS[PAGE] && /*#__PURE__*/React.createElement("section", {
-    className: "page-head"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "page-head-in"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "page-head-eyebrow"
-  }, PAGE_HEADS[PAGE].eyebrow), /*#__PURE__*/React.createElement("h1", {
-    className: "page-head-title"
-  }, PAGE_HEADS[PAGE].title.split('|').map((t, i) => i % 2 ? /*#__PURE__*/React.createElement("span", {
-    key: i,
-    className: "grad-text"
-  }, t) : t)), /*#__PURE__*/React.createElement("p", {
-    className: "page-head-desc"
-  }, PAGE_HEADS[PAGE].desc), /*#__PURE__*/React.createElement("button", {
-    className: "cta-primary",
-    "data-track": "pagehead_consult_click",
-    onClick: () => scrollTo('문의하기'),
-    style: {
-      fontSize: 16,
-      padding: '15px 36px'
-    }
-  }, "\uBB34\uB8CC \uC0C1\uB2F4 \uC2E0\uCCAD"))), /*#__PURE__*/React.createElement(PageOnly, {
+  }, "\uBB34\uB8CC \uC0C1\uB2F4 \uC2E0\uCCAD"))), PAGE !== 'home' && PAGE_HEADS[PAGE] && (() => {
+    const ph = PAGE_HEADS[PAGE];
+    const Visual = HERO_VISUALS[ph.visual];
+    return /*#__PURE__*/React.createElement("section", {
+      className: "page-head"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "hero-aurora a1"
+    }), /*#__PURE__*/React.createElement("div", {
+      className: "hero-aurora a2"
+    }), /*#__PURE__*/React.createElement("div", {
+      className: "page-head-in"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "page-head-copy"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "page-head-eyebrow"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "pulse-dot"
+    }), ph.eyebrow), /*#__PURE__*/React.createElement("h1", {
+      className: "page-head-title"
+    }, ph.title.split('|').map((t, i) => i % 2 ? /*#__PURE__*/React.createElement("span", {
+      key: i,
+      className: "grad-text"
+    }, t) : t)), /*#__PURE__*/React.createElement("p", {
+      className: "page-head-desc"
+    }, ph.desc), /*#__PURE__*/React.createElement("div", {
+      className: "page-head-cta"
+    }, /*#__PURE__*/React.createElement("button", {
+      className: "cta-primary",
+      "data-track": "pagehead_consult_click",
+      onClick: () => scrollTo('문의하기'),
+      style: {
+        fontSize: 16,
+        padding: '15px 34px'
+      }
+    }, "\uBB34\uB8CC \uC0C1\uB2F4 \uC2E0\uCCAD"), ph.second && /*#__PURE__*/React.createElement("a", {
+      className: "cta-secondary",
+      href: PAGES[ph.second.page].path,
+      "data-track": "pagehead_next_click",
+      style: {
+        fontSize: 15,
+        padding: '15px 28px'
+      }
+    }, ph.second.label)), /*#__PURE__*/React.createElement("ul", {
+      className: "page-chips"
+    }, ph.chips.map(c => /*#__PURE__*/React.createElement("li", {
+      key: c,
+      className: "page-chip"
+    }, c)))), /*#__PURE__*/React.createElement("div", {
+      className: "page-head-visual"
+    }, Visual && /*#__PURE__*/React.createElement(Visual, null))));
+  })(), /*#__PURE__*/React.createElement(PageOnly, {
     on: 'home'
   }, /*#__PURE__*/React.createElement("section", {
     className: "hero-section"

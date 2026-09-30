@@ -5,6 +5,7 @@
 //   출력: app.js(공유 번들) · data.js(공유 데이터) · 페이지별 HTML · sitemap.xml
 //   페이지 목록과 메타는 pages.config.mjs 에 있다.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { transformSync } from '@babel/core';
 import { SITE, PAGES } from './pages.config.mjs';
 
@@ -25,7 +26,9 @@ const { code } = transformSync(jsx, {
   compact: false, babelrc: false, configFile: false,
 });
 writeFileSync(at('app.js'), code);
-html = html.slice(0, i) + '<script defer src="/app.js"></script>' + html.slice(jsxEnd + '</script>'.length);
+// 배포 후 브라우저가 옛 번들을 물고 있지 않도록 내용 해시를 붙인다
+const vApp = createHash('sha1').update(code).digest('hex').slice(0, 8);
+html = html.slice(0, i) + `<script defer src="/app.js?v=${vApp}"></script>` + html.slice(jsxEnd + '</script>'.length);
 
 // ── 2) 인라인 데이터도 공유 파일로 (6페이지에 복사되면 낭비) ──
 const DOPEN = '<script>\nwindow.__DOWNLOAD_COURSES_DATA__';
@@ -34,7 +37,8 @@ if (d < 0) throw new Error('데이터 스크립트 블록을 찾지 못했습니
 const dEnd = html.indexOf('</script>', d);
 const data = html.slice(d + '<script>'.length, dEnd);
 writeFileSync(at('data.js'), data.trim() + '\n');
-html = html.slice(0, d) + '<script defer src="/data.js"></script>' + html.slice(dEnd + '</script>'.length);
+const vData = createHash('sha1').update(data).digest('hex').slice(0, 8);
+html = html.slice(0, d) + `<script defer src="/data.js?v=${vData}"></script>` + html.slice(dEnd + '</script>'.length);
 
 // ── 3) Babel 로더 제거 · 잔존 확인 ─────────────────────────
 html = html.replace('<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>\n', '');
