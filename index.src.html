@@ -1340,7 +1340,7 @@ function ConsultModal({ onClose }) {
 }
 
 /* === 리드 캡처 모달 === */
-function LeadCaptureModal({ config, onClose }) {
+function LeadCaptureModal({ config, onClose, onConsult }) {
   const [lead, setLead] = useState({ company: '', name: '', email: '', role: '' });
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -1431,10 +1431,22 @@ function LeadCaptureModal({ config, onClose }) {
               <strong>{lead.email}</strong>로<br/>
               <strong>{config.resourceName}</strong>을 보내드리겠습니다.
             </p>
-            <p style={{ fontSize: 13, color: 'var(--color-label-assistive)', marginBottom: 28 }}>
+            <p style={{ fontSize: 13, color: 'var(--color-label-assistive)', marginBottom: 24 }}>
               영업일 기준 1일 이내 발송됩니다
             </p>
-            <button className="lead-modal-submit" onClick={onClose} style={{ maxWidth: 200, margin: '0 auto' }}>확인</button>
+            {/* 다운로드에서 끝나면 매달 251건이 전부 여기서 증발한다.
+                자료를 받은 직후가 상담 의향이 가장 높은 순간이다. */}
+            <div className="bridge">
+              <div className="bridge-t">이 자료를 우리 조직에 적용하려면?</div>
+              <p className="bridge-d">
+                30분 요구 확인 후 맞춤 커리큘럼 · 운영 방식 · 예상 견적을 정리해 보내드립니다.
+                무료이고 계약 의무가 없습니다.
+              </p>
+              <button className="lead-modal-submit" onClick={() => { onClose(); onConsult && onConsult('download_bridge'); }}>
+                교육안 받아보기 →
+              </button>
+            </div>
+            <button className="bridge-skip" onClick={onClose}>괜찮아요, 자료만 받을게요</button>
           </div>
         )}
       </div>
@@ -1819,6 +1831,44 @@ function HanbitB2BPage() {
           /* '검증된 콘텐츠'가 두 줄로 쪼개지지 않게 */
           .hero-stats > div > div:last-child { font-size: 11px !important; white-space: nowrap; }
           .hero-dots { margin: 0 auto; }
+        }
+
+        /* === 다운로드 완료 → 상담 브리지 === */
+        .bridge {
+          text-align: left; border-radius: 16px; padding: 20px 20px 18px;
+          background: var(--color-primary-tint); border: 1px solid rgba(13,148,136,0.20);
+        }
+        .bridge-t {
+          font-size: 15.5px; font-weight: 800; color: var(--color-label-strong);
+          margin-bottom: 8px; word-break: keep-all;
+        }
+        .bridge-d {
+          font-size: 13px; line-height: 1.65; color: var(--color-label-neutral);
+          margin: 0 0 16px; word-break: keep-all;
+        }
+        .bridge-skip {
+          display: block; margin: 14px auto 0; background: none; border: none;
+          font-family: inherit; font-size: 13px; color: var(--color-label-alternative);
+          cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+        }
+        .bridge-skip:hover { color: var(--color-label-neutral); }
+
+        /* === 과정 소개서 — 9개 그대로, 모바일에서만 행으로 눕힌다 === */
+        @media (max-width: 680px) {
+          .bro-card {
+            display: grid !important; grid-template-columns: 1fr auto;
+            align-items: center; column-gap: 12px;
+            padding: 14px 16px !important; border-radius: 12px !important;
+          }
+          .bro-head { grid-column: 1; margin-bottom: 6px !important; justify-content: flex-start !important; gap: 8px; }
+          .bro-title { grid-column: 1; font-size: 14.5px !important; margin-bottom: 0 !important; word-break: keep-all; }
+          .bro-author { grid-column: 1; margin: 4px 0 0 !important; font-size: 12px !important; }
+          .bro-get {
+            grid-column: 2; grid-row: 1 / 4;
+            border-top: none !important; padding-top: 0 !important;
+            font-size: 0 !important; white-space: nowrap;
+          }
+          .bro-get::after { content: '→'; font-size: 18px; color: var(--color-primary-heavy); }
         }
 
         /* === 교육 유형 진입 카드 === */
@@ -3327,17 +3377,17 @@ function HanbitB2BPage() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
             {BROCHURES.map((b) => (
               <div key={b.no} onClick={() => openBrochure(b)}
-                   data-track="brochure_click"
+                   className="bro-card" data-track="brochure_click"
                    style={{ background: "#fff", border: "1px solid var(--color-line-alternative)", borderRadius: 14, padding: "24px 22px", cursor: "pointer", display: "flex", flexDirection: "column", transition: "border-color .15s, transform .15s" }}
                    onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--color-primary-normal)"; e.currentTarget.style.transform = "translateY(-2px)"; }}
                    onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--color-line-alternative)"; e.currentTarget.style.transform = "none"; }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+                <div className="bro-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
                   <span style={{ fontSize: 11, fontWeight: 700, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "4px 10px", borderRadius: 6 }}>{b.cat}</span>
                   <span style={{ fontSize: 12, color: "var(--color-label-assistive)", fontWeight: 700 }}>{b.no}</span>
                 </div>
-                <div style={{ fontSize: 15.5, fontWeight: 700, color: "var(--color-label-strong)", lineHeight: 1.5, marginBottom: 10, flex: 1 }}>{b.name}</div>
-                <div style={{ fontSize: 13, color: "var(--color-label-alternative)", marginBottom: 16 }}>{b.author} 강사</div>
-                <div style={{ borderTop: "1px solid var(--color-line-alternative)", paddingTop: 14, fontSize: 13, fontWeight: 700, color: "var(--color-primary-heavy)" }}>
+                <div className="bro-title" style={{ fontSize: 15.5, fontWeight: 700, color: "var(--color-label-strong)", lineHeight: 1.5, marginBottom: 10, flex: 1 }}>{b.name}</div>
+                <div className="bro-author" style={{ fontSize: 13, color: "var(--color-label-alternative)", marginBottom: 16 }}>{b.author} 강사</div>
+                <div className="bro-get" style={{ borderTop: "1px solid var(--color-line-alternative)", paddingTop: 14, fontSize: 13, fontWeight: 700, color: "var(--color-primary-heavy)" }}>
                   📄 소개서 받기 →
                 </div>
               </div>
@@ -3745,7 +3795,7 @@ function HanbitB2BPage() {
       {/* === LEAD CAPTURE MODAL === */}
       {consultOpen && <ConsultModal onClose={() => setConsultOpen(false)} />}
       {modalConfig && (
-        <LeadCaptureModal config={modalConfig} onClose={() => setModalConfig(null)} />
+        <LeadCaptureModal config={modalConfig} onClose={() => setModalConfig(null)} onConsult={openConsult} />
       )}
     </div>
   );

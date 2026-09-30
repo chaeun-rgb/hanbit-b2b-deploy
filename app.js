@@ -2607,7 +2607,8 @@ function ConsultModal({
 /* === 리드 캡처 모달 === */
 function LeadCaptureModal({
   config,
-  onClose
+  onClose,
+  onConsult
 }) {
   const [lead, setLead] = useState({
     company: '',
@@ -2795,16 +2796,24 @@ function LeadCaptureModal({
     style: {
       fontSize: 13,
       color: 'var(--color-label-assistive)',
-      marginBottom: 28
+      marginBottom: 24
     }
-  }, "\uC601\uC5C5\uC77C \uAE30\uC900 1\uC77C \uC774\uB0B4 \uBC1C\uC1A1\uB429\uB2C8\uB2E4"), /*#__PURE__*/React.createElement("button", {
+  }, "\uC601\uC5C5\uC77C \uAE30\uC900 1\uC77C \uC774\uB0B4 \uBC1C\uC1A1\uB429\uB2C8\uB2E4"), /*#__PURE__*/React.createElement("div", {
+    className: "bridge"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bridge-t"
+  }, "\uC774 \uC790\uB8CC\uB97C \uC6B0\uB9AC \uC870\uC9C1\uC5D0 \uC801\uC6A9\uD558\uB824\uBA74?"), /*#__PURE__*/React.createElement("p", {
+    className: "bridge-d"
+  }, "30\uBD84 \uC694\uAD6C \uD655\uC778 \uD6C4 \uB9DE\uCDA4 \uCEE4\uB9AC\uD058\uB7FC \xB7 \uC6B4\uC601 \uBC29\uC2DD \xB7 \uC608\uC0C1 \uACAC\uC801\uC744 \uC815\uB9AC\uD574 \uBCF4\uB0B4\uB4DC\uB9BD\uB2C8\uB2E4. \uBB34\uB8CC\uC774\uACE0 \uACC4\uC57D \uC758\uBB34\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4."), /*#__PURE__*/React.createElement("button", {
     className: "lead-modal-submit",
-    onClick: onClose,
-    style: {
-      maxWidth: 200,
-      margin: '0 auto'
+    onClick: () => {
+      onClose();
+      onConsult && onConsult('download_bridge');
     }
-  }, "\uD655\uC778"))));
+  }, "\uAD50\uC721\uC548 \uBC1B\uC544\uBCF4\uAE30 \u2192")), /*#__PURE__*/React.createElement("button", {
+    className: "bridge-skip",
+    onClick: onClose
+  }, "\uAD1C\uCC2E\uC544\uC694, \uC790\uB8CC\uB9CC \uBC1B\uC744\uAC8C\uC694"))));
 }
 function HanbitB2BPage() {
   const [activeTab, setActiveTab] = useState("비개발 직군");
@@ -3230,6 +3239,44 @@ function HanbitB2BPage() {
           /* '검증된 콘텐츠'가 두 줄로 쪼개지지 않게 */
           .hero-stats > div > div:last-child { font-size: 11px !important; white-space: nowrap; }
           .hero-dots { margin: 0 auto; }
+        }
+
+        /* === 다운로드 완료 → 상담 브리지 === */
+        .bridge {
+          text-align: left; border-radius: 16px; padding: 20px 20px 18px;
+          background: var(--color-primary-tint); border: 1px solid rgba(13,148,136,0.20);
+        }
+        .bridge-t {
+          font-size: 15.5px; font-weight: 800; color: var(--color-label-strong);
+          margin-bottom: 8px; word-break: keep-all;
+        }
+        .bridge-d {
+          font-size: 13px; line-height: 1.65; color: var(--color-label-neutral);
+          margin: 0 0 16px; word-break: keep-all;
+        }
+        .bridge-skip {
+          display: block; margin: 14px auto 0; background: none; border: none;
+          font-family: inherit; font-size: 13px; color: var(--color-label-alternative);
+          cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+        }
+        .bridge-skip:hover { color: var(--color-label-neutral); }
+
+        /* === 과정 소개서 — 9개 그대로, 모바일에서만 행으로 눕힌다 === */
+        @media (max-width: 680px) {
+          .bro-card {
+            display: grid !important; grid-template-columns: 1fr auto;
+            align-items: center; column-gap: 12px;
+            padding: 14px 16px !important; border-radius: 12px !important;
+          }
+          .bro-head { grid-column: 1; margin-bottom: 6px !important; justify-content: flex-start !important; gap: 8px; }
+          .bro-title { grid-column: 1; font-size: 14.5px !important; margin-bottom: 0 !important; word-break: keep-all; }
+          .bro-author { grid-column: 1; margin: 4px 0 0 !important; font-size: 12px !important; }
+          .bro-get {
+            grid-column: 2; grid-row: 1 / 4;
+            border-top: none !important; padding-top: 0 !important;
+            font-size: 0 !important; white-space: nowrap;
+          }
+          .bro-get::after { content: '→'; font-size: 18px; color: var(--color-primary-heavy); }
         }
 
         /* === 교육 유형 진입 카드 === */
@@ -6162,6 +6209,7 @@ function HanbitB2BPage() {
   }, BROCHURES.map(b => /*#__PURE__*/React.createElement("div", {
     key: b.no,
     onClick: () => openBrochure(b),
+    className: "bro-card",
     "data-track": "brochure_click",
     style: {
       background: "#fff",
@@ -6182,6 +6230,7 @@ function HanbitB2BPage() {
       e.currentTarget.style.transform = "none";
     }
   }, /*#__PURE__*/React.createElement("div", {
+    className: "bro-head",
     style: {
       display: "flex",
       justifyContent: "space-between",
@@ -6204,6 +6253,7 @@ function HanbitB2BPage() {
       fontWeight: 700
     }
   }, b.no)), /*#__PURE__*/React.createElement("div", {
+    className: "bro-title",
     style: {
       fontSize: 15.5,
       fontWeight: 700,
@@ -6213,12 +6263,14 @@ function HanbitB2BPage() {
       flex: 1
     }
   }, b.name), /*#__PURE__*/React.createElement("div", {
+    className: "bro-author",
     style: {
       fontSize: 13,
       color: "var(--color-label-alternative)",
       marginBottom: 16
     }
   }, b.author, " \uAC15\uC0AC"), /*#__PURE__*/React.createElement("div", {
+    className: "bro-get",
     style: {
       borderTop: "1px solid var(--color-line-alternative)",
       paddingTop: 14,
@@ -7296,7 +7348,8 @@ function HanbitB2BPage() {
     onClose: () => setConsultOpen(false)
   }), modalConfig && /*#__PURE__*/React.createElement(LeadCaptureModal, {
     config: modalConfig,
-    onClose: () => setModalConfig(null)
+    onClose: () => setModalConfig(null),
+    onConsult: openConsult
   }));
 }
 const root = ReactDOM.createRoot(document.getElementById("root"));
