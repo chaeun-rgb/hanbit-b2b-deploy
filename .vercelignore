@@ -1,5 +1,7 @@
 node_modules
 index.src.html
 build.mjs
+build_backup_single.mjs
+pages.config.mjs
 index_backup_*
 *.py

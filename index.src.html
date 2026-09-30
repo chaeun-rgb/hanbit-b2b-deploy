@@ -295,12 +295,50 @@ window.__DOWNLOAD_PROMO_CONFIG__ = {"slots":[{"id":"hero-banner","type":"full-ba
 <script type="text/babel" data-presets="react-classic">
 const { useState, useEffect, useRef } = React;
 
+/* === 페이지 분할 ===
+   한 페이지 15,700px을 6장으로 나눈다. 빌드가 페이지마다 HTML을 따로 찍고
+   window.__PAGE__ 를 심어주면, 아래 PageOnly가 그 페이지 섹션만 렌더한다.
+   같은 번들을 공유하되 DOM에는 해당 페이지 섹션만 남는다 (중복 콘텐츠 방지). */
+const PAGE = (typeof window !== 'undefined' && window.__PAGE__) || 'home';
+const PAGES = {
+  home:       { path: '/',           label: '기업교육' },
+  online:     { path: '/online',     label: '온라인 교육' },
+  offline:    { path: '/offline',    label: '오프라인 교육' },
+  curriculum: { path: '/curriculum', label: '과정 안내' },
+  diagnosis:  { path: '/diagnosis',  label: 'AI 진단' },
+  cases:      { path: '/cases',      label: '고객 사례' },
+};
+function PageOnly({ on, children }) {
+  const list = Array.isArray(on) ? on : [on];
+  return list.indexOf(PAGE) >= 0 ? <React.Fragment>{children}</React.Fragment> : null;
+}
+/* 섹션이 어느 페이지에 있는지 — 다른 페이지 섹션이면 스크롤 대신 이동한다 */
+const SECTION_PAGE = {
+  '서비스': 'home', '과정소개서': 'home', '문의하기': PAGE,
+  '오프라인 교육': 'offline', '진단': 'diagnosis',
+  '과정안내': 'curriculum', '고객사례': 'cases',
+};
+
+/* 하위 페이지 상단 — 히어로 롤링 대신 가벼운 제목 띠 */
+const PAGE_HEADS = {
+  online:     { eyebrow: '온라인 교육', title: '도서와 영상을 결합한 |통합 학습 환경|',
+                desc: '4,000종 IT 콘텐츠와 베스트셀러 저자 직강으로, 직무별·수준별 학습을 설계합니다.' },
+  offline:    { eyebrow: '오프라인 교육', title: '우리 회사 업무로 실습하는 |맞춤 집합 교육|',
+                desc: '산업·직무 과제를 그대로 실습 주제로 가져옵니다. 사내 강의장부터 외부 장소까지 운영합니다.' },
+  curriculum: { eyebrow: '과정 안내', title: '레벨별 학습 경로를 |한눈에|',
+                desc: '입문부터 전문가까지, 어떤 순서로 무엇을 배우면 되는지 정리했습니다.' },
+  diagnosis:  { eyebrow: 'AI 진단', title: '우리 조직의 AI 활용 수준은 |몇 단계|일까요',
+                desc: '20개 문항 3분 진단으로 4단계 중 현재 위치를 확인하고, 수준에 맞는 커리큘럼을 받아보세요.' },
+  cases:      { eyebrow: '고객 사례', title: '이런 고민을 가진 기업이 |찾아왔습니다|',
+                desc: '업종과 규모가 다른 조직들이 어떤 문제로 시작해 어떻게 풀었는지 정리했습니다.' },
+};
+
 const NAV_ITEMS = [
-  { label: "서비스",       id: "서비스" },
-  { label: "오프라인 교육", id: "오프라인 교육" },
-  { label: "AI 진단",      id: "진단" },
-  { label: "과정안내",     id: "과정안내" },
-  { label: "고객사례",     id: "고객사례" },
+  { label: "온라인 교육",   page: "online" },
+  { label: "오프라인 교육", page: "offline" },
+  { label: "AI 진단",       page: "diagnosis" },
+  { label: "과정 안내",     page: "curriculum" },
+  { label: "고객 사례",     page: "cases" },
 ];
 
 /* === AI 성숙도 4단계 — 진단 결과별 표준 커리큘럼 === */
@@ -1243,9 +1281,23 @@ function HanbitB2BPage() {
     }
   };
 
+  // 같은 페이지에 있으면 스크롤, 다른 페이지 섹션이면 그 페이지로 이동한다
   const scrollTo = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    const el = document.getElementById(id);
+    if (el) { el.scrollIntoView({ behavior: "smooth" }); return; }
+    const target = SECTION_PAGE[id];
+    if (target && PAGES[target]) {
+      window.location.href = PAGES[target].path + '#' + encodeURIComponent(id);
+    }
   };
+
+  // 다른 페이지에서 #앵커를 달고 들어온 경우 — 마운트 후에 스크롤한다
+  useEffect(() => {
+    if (!window.location.hash) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 260);
+    return () => clearTimeout(t);
+  }, []);
 
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbzqLtrs8O-Gbc77eRTqczKCT5-5TUDFSxzE_cs42MbUUwXrbF-KtFb15wQnLqe7bJnvaw/exec';
   const [contactError, setContactError] = useState("");
@@ -1310,6 +1362,7 @@ function HanbitB2BPage() {
           font-size: 16px; font-weight: 800; letter-spacing: -0.4px;
           color: var(--color-label-strong); cursor: pointer; transition: color .25s ease;
           background: none; border: none; font-family: inherit; flex-shrink: 0;
+          text-decoration: none;
         }
         .gnb.scrolled .gnb-brand { color: var(--color-label-strong); }
         .gnb-links { display: flex; gap: 26px; margin-left: 4px; }
@@ -1317,8 +1370,15 @@ function HanbitB2BPage() {
           background: none; border: none; font-family: inherit; cursor: pointer;
           font-size: 14.5px; font-weight: 600; color: var(--color-label-neutral);
           padding: 6px 0; transition: color .25s ease; white-space: nowrap;
+          text-decoration: none;
         }
         .gnb-link:hover { color: var(--color-primary-heavy); }
+        /* 현재 페이지 표시 */
+        .gnb-link.on { color: var(--color-primary-heavy); font-weight: 700; position: relative; }
+        .gnb-link.on::after {
+          content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
+          height: 2px; border-radius: 2px; background: var(--color-primary-normal);
+        }
         .gnb.scrolled .gnb-link { color: var(--color-label-neutral); }
         .gnb.scrolled .gnb-link:hover { color: var(--color-primary-heavy); }
         .gnb-cta {
@@ -1333,6 +1393,33 @@ function HanbitB2BPage() {
 
         /* 고정 네비에 제목이 가리지 않도록 */
         section[id] { scroll-margin-top: 76px; }
+
+        /* === 하위 페이지 상단 띠 === */
+        .page-head {
+          background: linear-gradient(168deg, #ffffff 0%, #f4fbfa 52%, #eef8f6 100%);
+          border-bottom: 1px solid rgba(13,148,136,0.12);
+          padding: 116px 20px 64px;
+        }
+        .page-head-in { max-width: 1200px; margin: 0 auto; }
+        .page-head-eyebrow {
+          font-size: 13px; font-weight: 800; letter-spacing: 1px;
+          color: #0d8579; margin-bottom: 14px;
+        }
+        .page-head-title {
+          font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1.3;
+          color: #06131a; margin: 0 0 16px; max-width: 760px;
+        }
+        .page-head-desc {
+          font-size: 17px; line-height: 1.7; color: rgba(28,44,52,0.76);
+          margin: 0 0 30px; max-width: 640px;
+        }
+        @media (min-width: 768px) { .page-head-title { font-size: 42px; } }
+        @media (max-width: 680px) {
+          .page-head { padding: 96px 20px 44px; }
+          .page-head-title { font-size: 27px; }
+          .page-head-desc { font-size: 15.5px; margin-bottom: 24px; }
+          .page-head .cta-primary { width: 100%; }
+        }
 
         /* === 히어로 롤링 ===
            슬라이드를 가로로 이어 붙여 트랙째 밀어낸다. 슬라이드마다 우측 비주얼도 함께 교체된다.
@@ -2005,12 +2092,13 @@ function HanbitB2BPage() {
       `}</style>
       <header className={"gnb" + (scrolled ? " scrolled" : "")}>
         <div className="gnb-inner">
-          <button className="gnb-brand" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+          <a className="gnb-brand" href="/">
             한빛+ <span style={{ color: "var(--color-primary-normal)" }}>기업교육</span>
-          </button>
+          </a>
           <nav className="gnb-links">
             {NAV_ITEMS.map(n => (
-              <button key={n.id} className="gnb-link" onClick={() => scrollTo(n.id)}>{n.label}</button>
+              <a key={n.page} className={"gnb-link" + (PAGE === n.page ? " on" : "")}
+                 href={PAGES[n.page].path}>{n.label}</a>
             ))}
           </nav>
           <button className="gnb-cta" data-track="gnb_consult_click"
@@ -2019,8 +2107,25 @@ function HanbitB2BPage() {
           </button>
         </div>
       </header>
+      {/* === 하위 페이지 상단 — 히어로 롤링 대신 제목 띠 === */}
+      {PAGE !== 'home' && PAGE_HEADS[PAGE] && (
+        <section className="page-head">
+          <div className="page-head-in">
+            <div className="page-head-eyebrow">{PAGE_HEADS[PAGE].eyebrow}</div>
+            <h1 className="page-head-title">
+              {PAGE_HEADS[PAGE].title.split('|').map((t, i) =>
+                i % 2 ? <span key={i} className="grad-text">{t}</span> : t)}
+            </h1>
+            <p className="page-head-desc">{PAGE_HEADS[PAGE].desc}</p>
+            <button className="cta-primary" data-track="pagehead_consult_click"
+                    onClick={() => scrollTo('문의하기')}
+                    style={{ fontSize: 16, padding: '15px 36px' }}>무료 상담 신청</button>
+          </div>
+        </section>
+      )}
 
       {/* === HERO === */}
+      <PageOnly on={'home'}>
       <section className="hero-section">
         <div className="hero-aurora a1" />
         <div className="hero-aurora a2" />
@@ -2095,7 +2200,9 @@ function HanbitB2BPage() {
           </div>
         </div>
       </section>
+      </PageOnly>
       {/* === PROMO SLOT 1: HERO BANNER === */}
+      <PageOnly on={'home'}>
       {(() => {
         const slot = getSlot('hero-banner');
         if (!slot) return null;
@@ -2127,7 +2234,9 @@ function HanbitB2BPage() {
           </section>
         );
       })()}
+      </PageOnly>
       {/* === PARTNER ROLLING TICKER === */}
+      <PageOnly on={'home'}>
       <section style={{ padding: '48px 0', background: 'var(--color-bg-normal)', overflow: 'hidden' }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-primary-heavy)', letterSpacing: 0 }}>
@@ -2163,8 +2272,10 @@ function HanbitB2BPage() {
           </div>
         </div>
       </section>
+      </PageOnly>
 
       {/* === BIG NUMBERS (Featpaper-style +/- prefix) === */}
+      <PageOnly on={'home'}>
       <section className="bignumber-section">
         <div className="hero-aurora a2" style={{ top: "-120px", right: "-80px", left: "auto", bottom: "auto", opacity: 0.7 }} />
         <div style={{ maxWidth: 1200, margin: "0 auto", position: "relative", zIndex: 2 }}>
@@ -2189,7 +2300,9 @@ function HanbitB2BPage() {
           </div>
         </div>
       </section>
+      </PageOnly>
       {/* === PAIN POINTS === */}
+      <PageOnly on={'home'}>
       <section id="서비스" className="section-pad" style={{ maxWidth: 1200, margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: 64 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: "var(--color-primary-normal)", letterSpacing: 2, textTransform: "uppercase" }}>Problem → Solution</span>
@@ -2211,7 +2324,9 @@ function HanbitB2BPage() {
           ))}
         </div>
       </section>
+      </PageOnly>
       {/* === PROMO SLOT 2: CONTENT CARDS === */}
+      <PageOnly on={'home'}>
       {(() => {
         const slot = getSlot('content-cards');
         if (!slot || !slot.cards) return null;
@@ -2250,7 +2365,9 @@ function HanbitB2BPage() {
           </section>
         );
       })()}
+      </PageOnly>
       {/* === DIFFERENTIATORS — ZIGZAG (Featpaper-style) === */}
+      <PageOnly on={'online'}>
       <section className="section-pad" style={{ background: "var(--color-bg-alternative)" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 32 }}>
@@ -2316,7 +2433,9 @@ function HanbitB2BPage() {
           ))}
         </div>
       </section>
+      </PageOnly>
       {/* === COMPARISON TABLE === */}
+      <PageOnly on={'home'}>
       <section className="section-pad" style={{ maxWidth: 1200, margin: "0 auto" }}>
         <Toggle title="기존 기업교육 vs 한빛+" summary="같은 교육비, 다른 결과">
         <div style={{ borderRadius: 20, overflow: "hidden", border: "1px solid var(--color-line-normal)" }}>
@@ -2340,8 +2459,10 @@ function HanbitB2BPage() {
         </div>
         </Toggle>
       </section>
+      </PageOnly>
 
       {/* === MID-PAGE CTA === */}
+      <PageOnly on={'home'}>
       <section className="mid-cta">
         <div style={{ position: "relative", zIndex: 1, maxWidth: 640, margin: "0 auto" }}>
           <h2 style={{ fontSize: 28, fontWeight: 800, color: "#fff", letterSpacing: -0.5, marginBottom: 12, lineHeight: 1.4 }}>
@@ -2355,8 +2476,10 @@ function HanbitB2BPage() {
           </div>
         </div>
       </section>
+      </PageOnly>
 
       {/* === OFFLINE CUSTOM TRAINING === */}
+      <PageOnly on={'offline'}>
       <section id="오프라인 교육" className="section-pad" style={{ background: "var(--color-bg-normal)" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 48 }}>
@@ -2420,8 +2543,10 @@ function HanbitB2BPage() {
           </div>
         </div>
       </section>
+      </PageOnly>
 
       {/* === AI MATURITY DIAGNOSIS === */}
+      <PageOnly on={'diagnosis'}>
       <section id="진단" className="section-pad" style={{ background: "var(--color-bg-alternative)" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 40 }}>
@@ -2485,8 +2610,10 @@ function HanbitB2BPage() {
           </div>
         </div>
       </section>
+      </PageOnly>
 
       {/* === COURSE ROADMAP (매트릭스 테이블) === */}
+      <PageOnly on={'curriculum'}>
       <section id="과정안내" style={{ padding: '80px 0', background: 'var(--color-bg-normal)' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 20px' }}>
           {/* 헤더 */}
@@ -2668,7 +2795,9 @@ function HanbitB2BPage() {
           </div>
         </div>
       </section>
+      </PageOnly>
       {/* === FEATURED COURSES === */}
+      <PageOnly on={'curriculum'}>
       <section className="section-pad" style={{ background: "var(--color-bg-alternative)" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 48, flexWrap: "wrap", gap: 16 }}>
@@ -2701,8 +2830,10 @@ function HanbitB2BPage() {
           </div>
         </div>
       </section>
+      </PageOnly>
 
       {/* === COURSE BROCHURES === */}
+      <PageOnly on={'home'}>
       <section id="과정소개서" className="section-pad" style={{ background: "var(--color-bg-alternative)" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 44 }}>
@@ -2733,10 +2864,12 @@ function HanbitB2BPage() {
           </div>
         </div>
       </section>
+      </PageOnly>
 
       {/* Slot 2 moved to after Pain Points */}
 
       {/* === AUTHOR / INSTRUCTOR NETWORK === */}
+      <PageOnly on={'online'}>
       <section className="section-pad">
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 56 }}>
@@ -2766,8 +2899,10 @@ function HanbitB2BPage() {
           </p>
         </div>
       </section>
+      </PageOnly>
 
       {/* === CASE STUDIES — CAROUSEL (Featpaper-style) === */}
+      <PageOnly on={'cases'}>
       <section id="고객사례" className="section-pad" style={{ background: "var(--color-bg-alternative)" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto", marginBottom: 48 }}>
           <div style={{ textAlign: "center", marginBottom: 16 }}>
@@ -2823,7 +2958,9 @@ function HanbitB2BPage() {
           </div>
         </div>
       </section>
+      </PageOnly>
       {/* === PROCESS === */}
+      <PageOnly on={'cases'}>
       <section className="section-pad" style={{ maxWidth: 1200, margin: "0 auto" }}>
         <Toggle title="도입 프로세스" summary="상담 → 설계 → 운영 → 성과 리포트">
         <div className="grid-4">
@@ -2839,6 +2976,7 @@ function HanbitB2BPage() {
         </div>
         </Toggle>
       </section>
+      </PageOnly>
       {/* === INQUIRY FORM === */}
       <section id="문의하기" className="section-pad" style={{ background: "linear-gradient(180deg, var(--color-bg-normal) 0%, #ecfdf5 100%)" }}>
         <div style={{ maxWidth: 800, margin: "0 auto" }}>
@@ -2977,6 +3115,7 @@ function HanbitB2BPage() {
         </div>
       </section>
       {/* === PROMO SLOT 3: COMPACT CTA === */}
+      <PageOnly on={'home'}>
       {(() => {
         const slot = getSlot('cta-banner');
         if (!slot) return null;
@@ -3006,7 +3145,9 @@ function HanbitB2BPage() {
           </section>
         );
       })()}
+      </PageOnly>
       {/* === FAQ === */}
+      <PageOnly on={'home'}>
       <section style={{ padding: "100px 20px", maxWidth: 800, margin: "0 auto" }}>
         <h2 className="section-h2" style={{ fontWeight: 800, letterSpacing: -1, marginBottom: 48, textAlign: "center" }}>자주 묻는 질문</h2>
         {faqs.map((faq, i) => (
@@ -3021,6 +3162,7 @@ function HanbitB2BPage() {
           </div>
         ))}
       </section>
+      </PageOnly>
       {/* === FINAL CTA === */}
       <section style={{ background: "var(--ink-grad)", padding: "96px 20px", textAlign: "center", position: "relative", overflow: "hidden" }}>
         <div className="hero-aurora a1" style={{ top: "-180px", right: "50%", marginRight: "-280px", opacity: 0.7 }} />
