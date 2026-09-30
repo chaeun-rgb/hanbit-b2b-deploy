@@ -360,6 +360,25 @@ const BROCHURES = [{
   author: "정도현",
   cat: "바이브 코딩"
 }];
+/* 히어로 하단 4칸 — 자산 숫자 3개 + 결과 숫자 1개.
+   페이지에 실제로 적혀 있는 값만 쓴다. */
+const HERO_STATS = [{
+  number: "30",
+  suffix: "년+",
+  label: "IT 교육 경력"
+}, {
+  number: "4,000",
+  suffix: "종+",
+  label: "검증된 콘텐츠"
+}, {
+  number: "200",
+  suffix: "개+",
+  label: "도입 기업"
+}, {
+  number: "94",
+  suffix: "%",
+  label: "평균 교육 이수율"
+}];
 const stats = [{
   number: "30",
   suffix: "년+",
@@ -2201,6 +2220,25 @@ const HERO_VISUALS = {
   cases: HeroVisualCases
 };
 
+/* === 섹션 헤더 (좌우 분리) ===
+   제목은 왼쪽에 크게, 보조 문장은 오른쪽 아래에. 가운데 정렬만 반복하면
+   스크롤해도 리듬이 안 생긴다. 좁은 화면에서는 위아래로 접힌다. */
+function SecHead({
+  eyebrow,
+  title,
+  sub
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "sec-head"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "sec-head-eyebrow"
+  }, eyebrow), /*#__PURE__*/React.createElement("h2", {
+    className: "section-h2 sec-head-title"
+  }, title)), sub && /*#__PURE__*/React.createElement("p", {
+    className: "sec-head-sub"
+  }, sub));
+}
+
 /* === 접기/펼치기 토글 ===
    순수 <details>라 JS 없이 동작하고, 접힌 내용도 HTML에 남아 검색엔진이 읽는다 */
 function Toggle({
@@ -3187,58 +3225,93 @@ function HanbitB2BPage() {
           background: var(--color-primary-tint); border-color: rgba(13,148,136,0.22);
         }
 
-        /* === 히어로 롤링 ===
-           슬라이드를 가로로 이어 붙여 트랙째 밀어낸다. 슬라이드마다 우측 비주얼도 함께 교체된다.
-           트랙 높이는 가장 긴 슬라이드 기준으로 고정돼 하단 숫자·도트가 흔들리지 않는다. */
+        /* === 히어로 롤링 (B안: 비대칭 2열 · 좌우 분리 · 헤어라인 지표) ===
+           슬라이드를 가로로 이어 붙여 트랙째 밀어낸다.
+           트랙 높이는 가장 긴 슬라이드 기준으로 고정돼 하단 지표가 흔들리지 않는다. */
         .hero-viewport { position: relative; z-index: 3; width: 100%; overflow: hidden; }
         .hero-track {
           display: flex; width: 100%;
           transition: transform .62s cubic-bezier(.72, 0, .18, 1);
           will-change: transform;
         }
-        .hero-pane { flex: 0 0 100%; min-width: 0; }
+        .hero-pane { flex: 0 0 100%; min-width: 0; position: relative; }
+        /* 오른쪽 위 옅은 면 — 좌우 비대칭의 축 */
+        .hero-tint { position: absolute; top: 0; right: 0; width: 44%; height: 76%; pointer-events: none; }
+        @media (max-width: 991px) { .hero-tint { width: 54%; height: 34%; } }
         .hero-row {
-          display: flex; align-items: center; gap: 48px;
-          max-width: 1200px; margin: 0 auto; padding: 76px 20px 40px; width: 100%;
+          position: relative; z-index: 2;
+          max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box;
+          padding: clamp(40px, 5vw, 72px) 20px clamp(28px, 3vw, 44px);
+          display: flex; flex-direction: column; align-items: flex-start;
         }
-        .hero-copy { flex: 1; min-width: 0; }
+        /* 알약 배지 대신 밑줄 라벨 — 편집물의 어투 */
+        .hero-eyebrow {
+          font-size: 12.5px; font-weight: 800; letter-spacing: 1.2px;
+          border-bottom: 2px solid currentColor; padding-bottom: 5px; word-break: keep-all;
+        }
+        .hero-split { width: 100%; margin-top: clamp(24px, 3vw, 34px); display: grid; grid-template-columns: 1fr; gap: 28px; }
+        .hero-h1 { min-width: 0; }
+        .hero-aside { min-width: 0; }
+        .hero-desc { font-size: 16.5px; line-height: 1.7; color: var(--ink-dim); margin: 0 0 20px; word-break: keep-all; }
+        .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+        .hero-ctas .cta-primary { font-size: 16px; padding: 16px 30px; }
+        .hero-ctas .cta-secondary { font-size: 15px; padding: 16px 22px; }
+
+        /* 비주얼: 440×480 상자를 통째로 축소해 오른쪽 열에 얹고 화면 밖으로 조금 흘려보낸다 */
+        .hero-visual { position: relative; height: 356px; margin-bottom: 20px; }
+        .hero-visual-in {
+          position: absolute; top: 0; right: -36px; width: 440px; height: 480px;
+          transform: scale(0.74); transform-origin: top right;
+        }
+
+        /* 하단 지표 — 어두운 띠가 아니라 헤어라인 위 4칸 */
         .hero-foot {
-          position: relative; z-index: 3; width: 100%;
-          border-top: 1px solid rgba(13,148,136,0.16);
-          background: linear-gradient(180deg, rgba(13,148,136,0.03), rgba(13,148,136,0.07));
+          position: relative; z-index: 3;
+          max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box;
+          padding: 0 20px clamp(20px, 2.5vw, 30px);
         }
-        .hero-foot-inner {
-          max-width: 1200px; margin: 0 auto; width: 100%;
-          padding: 22px 20px 24px;
-          display: flex; align-items: center; gap: 24px;
+        .hero-stats { border-top: 1px solid var(--ink-label); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .hero-stat { padding: 18px 20px 20px; border-right: 1px solid var(--ink-line); }
+        .hero-stat:first-child { padding-left: 0; }
+        .hero-stat:last-child { padding-right: 0; border-right: none; }
+        .hero-stat-n { font-size: clamp(26px, 2.4vw, 32px); font-weight: 900; letter-spacing: -1.4px; line-height: 1; white-space: nowrap; }
+        .hero-stat-l { font-size: 12.5px; color: var(--ink-faint); margin-top: 6px; word-break: keep-all; }
+
+        /* 도트 대신 4칸 진행 바 */
+        .hero-dots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+        .hero-dot { height: 3px; border: none; padding: 0; cursor: pointer; border-radius: 2px; background: var(--ink-line); transition: background .22s; }
+        .hero-dot:hover { background: rgba(13,148,136,0.45); }
+        .hero-dot.on { background: var(--ink-emerald); }
+
+        @media (min-width: 992px) {
+          .hero-split { grid-template-columns: 1.15fr .85fr; gap: clamp(40px, 4vw, 56px); align-items: end; }
         }
-        .hero-stats { display: flex; gap: 0; flex: 1; max-width: 520px; }
-        .hero-dots { display: flex; gap: 8px; margin-left: auto; flex-shrink: 0; }
-        .hero-dot {
-          width: 8px; height: 8px; border-radius: 50%; border: none; padding: 0; cursor: pointer;
-          background: rgba(13,148,136,0.22); transition: width .22s, background .22s, border-radius .22s;
-        }
-        .hero-dot:hover { background: rgba(13,148,136,0.42); }
-        .hero-dot.on { width: 26px; border-radius: 4px; background: var(--ink-emerald); }
-        @media (min-width: 992px) { .hero-row { padding: 92px 20px 48px; } }
         @media (prefers-reduced-motion: reduce) { .hero-track { transition: none; } }
+        @media (max-width: 991px) {
+          /* 모바일에서도 비주얼을 보여준다 — 방문자의 93%가 여기에 있다.
+             다만 첫 화면은 문구와 CTA가 차지해야 하므로 비주얼을 CTA 뒤로 보낸다. */
+          .hero-aside { display: flex; flex-direction: column; }
+          .hero-desc { order: 1; }
+          .hero-ctas { order: 2; }
+          .hero-visual { order: 3; height: 214px; overflow: hidden; margin: 22px 0 0; }
+          .hero-visual-in { right: auto; left: 0; transform: scale(0.44); transform-origin: top left; }
+          .hero-visual .shot-card:hover, .hero-visual .case-tile:hover { transform: none; }
+        }
         @media (max-width: 680px) {
-          /* 배지~도트가 첫 화면에 다 들어오도록 세로를 압축한다 */
-          /* 상단 고정 헤더(61px) 아래로 배지가 내려오도록 */
-          .hero-row { padding: 84px 20px 30px; }
-          .hero-copy > div:first-child { margin-bottom: 18px !important; }
-          .hero-copy .hero-h1 { margin-bottom: 14px !important; }
-          .hero-copy p { font-size: 15.5px !important; line-height: 1.6 !important; margin-bottom: 26px !important; }
-          .hero-copy .cta-primary,
-          .hero-copy .cta-secondary { width: 100%; font-size: 16px !important; padding: 15px 20px !important; }
-          .hero-ctas { gap: 10px !important; }
-          .hero-foot-inner { flex-wrap: wrap; gap: 14px; padding: 16px 20px 18px; }
-          .hero-stats { flex: 1 0 100%; max-width: none; }
-          .hero-stats > div { padding: 0 4px !important; }
-          .hero-stats > div > div:first-child { font-size: 25px !important; }
-          /* '검증된 콘텐츠'가 두 줄로 쪼개지지 않게 */
-          .hero-stats > div > div:last-child { font-size: 11px !important; white-space: nowrap; }
-          .hero-dots { margin: 0 auto; }
+          /* 상단 고정 헤더(61px) 아래로 */
+          .hero-row { padding: 84px 20px 22px; }
+          .hero-eyebrow { font-size: 11.5px; letter-spacing: 1px; }
+          .hero-split { margin-top: 22px; gap: 20px; }
+          .hero-desc { font-size: 15px; margin-bottom: 16px; }
+          .hero-ctas { gap: 9px; }
+          .hero-ctas .cta-primary, .hero-ctas .cta-secondary { width: 100%; text-align: center; }
+          /* 4칸은 좁으니 2×2로 */
+          .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .hero-stat { padding: 13px 14px 12px; }
+          .hero-stat:nth-child(2n) { border-right: none; padding-right: 0; }
+          .hero-stat:nth-child(2n+1) { padding-left: 0; }
+          .hero-stat:nth-child(-n+2) { border-bottom: 1px solid var(--ink-line); }
+          .hero-stat-l { font-size: 11.5px; margin-top: 5px; }
         }
 
         /* === 다운로드 완료 → 상담 브리지 === */
@@ -3278,6 +3351,31 @@ function HanbitB2BPage() {
           }
           .bro-get::after { content: '→'; font-size: 18px; color: var(--color-primary-heavy); }
         }
+
+        /* === 섹션 헤더 (좌우 분리) === */
+        .sec-head {
+          display: grid; grid-template-columns: 1fr; gap: 14px;
+          margin-bottom: clamp(32px, 4vw, 52px);
+          padding-bottom: 20px; border-bottom: 1px solid var(--color-line-normal);
+        }
+        .sec-head-eyebrow {
+          display: block; font-size: 12.5px; font-weight: 800;
+          letter-spacing: 1.6px; text-transform: uppercase;
+          color: var(--color-primary-heavy);
+        }
+        .sec-head-title {
+          font-weight: 800; letter-spacing: -1px; line-height: 1.25;
+          margin: 10px 0 0; color: var(--color-label-strong);
+        }
+        .sec-head-sub {
+          margin: 0; font-size: 16px; line-height: 1.7;
+          color: var(--color-label-alternative); max-width: 20em;
+        }
+        @media (min-width: 900px) {
+          .sec-head { grid-template-columns: 1fr auto; align-items: end; gap: 40px; }
+          .sec-head-sub { text-align: right; padding-bottom: 4px; }
+        }
+        @media (max-width: 680px) { .sec-head-sub { font-size: 14.5px; } }
 
         /* === 교육 유형 진입 카드 === */
         .track-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
@@ -3487,7 +3585,7 @@ function HanbitB2BPage() {
         .hero-section {
           /* 히어로 스코프에서만 ink 토큰을 라이트로 뒤집는다.
              전역 --ink-* 는 그대로라 성과 숫자·클로징 섹션은 검정으로 남는다. */
-          --ink-grad: linear-gradient(168deg, #ffffff 0%, #f4fbfa 46%, #eef8f6 100%);
+          --ink-grad: #ffffff;
           --ink-label: #06131a;
           --ink-dim: rgba(28, 44, 52, 0.76);
           --ink-faint: rgba(46, 66, 76, 0.56);
@@ -3509,22 +3607,7 @@ function HanbitB2BPage() {
           background: radial-gradient(circle, rgba(45,212,191,0.14), transparent 68%); animation: auroraA 22s ease-in-out infinite reverse; }
         @keyframes auroraA { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-40px,30px) scale(1.12)} }
         @keyframes auroraB { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(50px,-30px) scale(1.1)} }
-        .hero-section::before {
-          content: ''; position: absolute; inset: 0;
-          background: radial-gradient(ellipse at 74% 24%, rgba(13,148,136,0.07) 0%, transparent 56%),
-                      radial-gradient(ellipse at 18% 86%, rgba(45,212,191,0.05) 0%, transparent 55%);
-        }
-        .hero-section::after {
-          content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-          background-image:
-            linear-gradient(rgba(13,148,136,0.07) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(13,148,136,0.07) 1px, transparent 1px);
-          background-size: 34px 34px;
-          -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 0%, transparent 78%);
-          mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 0%, transparent 78%);
-        }
-        .hero-visual { flex: 0 0 440px; position: relative; display: none; }
-        @media (min-width: 992px) { .hero-visual { display: block; } }
+
 
         /* floating cards in hero visual */
         .hero-float-card {
@@ -3854,9 +3937,8 @@ function HanbitB2BPage() {
         .form-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
         @media (min-width: 768px) { .form-grid { grid-template-columns: 1fr 1fr; } }
 
-        .hero-h1 { font-size: 32px; word-break: keep-all; overflow-wrap: break-word; }
-        @media (min-width: 768px) { .hero-h1 { font-size: 40px; } }
-        @media (min-width: 1200px) { .hero-h1 { font-size: 48px; } }
+        /* B안은 제목이 주인공이다 — 화면 폭을 따라 크게 */
+        .hero-h1 { font-size: clamp(27px, 4.2vw, 58px); word-break: keep-all; overflow-wrap: break-word; }
 
         .section-h2 { font-size: 28px; word-break: keep-all; overflow-wrap: break-word; }
         @media (min-width: 768px) { .section-h2 { font-size: 32px; } }
@@ -3984,9 +4066,8 @@ function HanbitB2BPage() {
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideUp { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-        .section-pad { padding: 80px 20px; }
-        @media (min-width: 768px) { .section-pad { padding: 100px 24px; } }
-        @media (min-width: 1200px) { .section-pad { padding: 120px 32px; } }
+        /* 고정 3단계 대신 화면 폭을 따라 — 넓은 여백이 무게감을 만든다 */
+        .section-pad { padding: clamp(72px, 8vw, 132px) clamp(20px, 2.4vw, 32px); }
       `), /*#__PURE__*/React.createElement("header", {
     className: "gnb" + (scrolled ? " scrolled" : "")
   }, /*#__PURE__*/React.createElement("div", {
@@ -4066,12 +4147,6 @@ function HanbitB2BPage() {
   }, /*#__PURE__*/React.createElement("section", {
     className: "hero-section"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "hero-aurora a1"
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "hero-aurora a2"
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "hero-aurora a3"
-  }), /*#__PURE__*/React.createElement("div", {
     className: "hero-viewport",
     onTouchStart: e => {
       heroTouch.current = e.touches[0].clientX;
@@ -4096,117 +4171,73 @@ function HanbitB2BPage() {
       className: "hero-pane",
       "aria-hidden": off,
       style: {
-        pointerEvents: off ? 'none' : 'auto',
-        background: 'radial-gradient(ellipse 62% 78% at 74% 34%, ' + sl.tone + '1f, transparent 62%),' + 'radial-gradient(ellipse 50% 60% at 6% 92%, ' + sl.tone + '14, transparent 64%)'
+        pointerEvents: off ? 'none' : 'auto'
       }
     }, /*#__PURE__*/React.createElement("div", {
+      className: "hero-tint",
+      "aria-hidden": "true",
+      style: {
+        background: 'linear-gradient(200deg, ' + sl.tone + '12 0%, ' + sl.tone + '20 100%)'
+      }
+    }), /*#__PURE__*/React.createElement("div", {
       className: "hero-row"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "hero-copy"
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 9,
-        whiteSpace: "nowrap",
-        padding: "7px 16px 7px 13px",
-        background: "rgba(255,255,255,0.72)",
-        border: "1px solid var(--ink-line)",
-        boxShadow: "0 2px 14px rgba(13,148,136,0.10)",
-        borderRadius: 100,
-        marginBottom: 24,
-        backdropFilter: "blur(8px)"
-      }
     }, /*#__PURE__*/React.createElement("span", {
-      className: "pulse-dot",
+      className: "hero-eyebrow",
       style: {
-        background: sl.tone
+        color: sl.tone,
+        borderBottomColor: sl.tone
       }
-    }), /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: sl.key === 'brand' ? 'var(--ink-emerald)' : sl.tone,
-        fontSize: 13,
-        fontWeight: 700
-      }
-    }, sl.badge)), /*#__PURE__*/React.createElement(H, {
+    }, sl.badge), /*#__PURE__*/React.createElement("div", {
+      className: "hero-split"
+    }, /*#__PURE__*/React.createElement(H, {
       className: "hero-h1",
       style: {
-        fontWeight: 800,
+        fontWeight: 900,
         color: "var(--ink-label)",
-        lineHeight: 1.28,
-        letterSpacing: -1,
-        marginBottom: 20
+        lineHeight: 1.14,
+        letterSpacing: -2,
+        margin: 0
       }
-    }, sl.h1.map(heroLine)), /*#__PURE__*/React.createElement("p", {
-      style: {
-        fontSize: 18,
-        color: "var(--ink-dim)",
-        lineHeight: 1.7,
-        marginBottom: 36,
-        maxWidth: 520
-      }
+    }, sl.h1.map(heroLine)), /*#__PURE__*/React.createElement("div", {
+      className: "hero-aside"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "hero-visual"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "hero-visual-in"
+    }, /*#__PURE__*/React.createElement(Visual, null))), /*#__PURE__*/React.createElement("p", {
+      className: "hero-desc"
     }, sl.desc.map((d, di) => /*#__PURE__*/React.createElement(React.Fragment, {
       key: di
-    }, di > 0 && /*#__PURE__*/React.createElement("br", null), d))), /*#__PURE__*/React.createElement("div", _extends({
+    }, di > 0 && ' ', d))), /*#__PURE__*/React.createElement("div", _extends({
       className: "hero-ctas"
-    }, heroHover, {
-      style: {
-        display: "flex",
-        gap: 16,
-        flexWrap: "wrap"
-      }
-    }), /*#__PURE__*/React.createElement("button", {
+    }, heroHover), /*#__PURE__*/React.createElement("button", {
       className: "cta-primary",
       "data-track": sl.primary.track,
       tabIndex: off ? -1 : 0,
-      onClick: () => runHeroAct(sl, sl.primary),
-      style: {
-        fontSize: 17,
-        padding: "18px 44px"
-      }
+      onClick: () => runHeroAct(sl, sl.primary)
     }, sl.primary.label), /*#__PURE__*/React.createElement("button", {
       className: "cta-secondary",
       "data-track": sl.secondary.track,
       tabIndex: off ? -1 : 0,
       onClick: () => runHeroAct(sl, sl.secondary)
-    }, sl.secondary.label))), /*#__PURE__*/React.createElement("div", {
-      className: "hero-visual",
-      style: {
-        height: 480,
-        position: "relative"
-      }
-    }, /*#__PURE__*/React.createElement(Visual, null))));
+    }, sl.secondary.label))))));
   }))), /*#__PURE__*/React.createElement("div", {
     className: "hero-foot"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "hero-foot-inner"
-  }, /*#__PURE__*/React.createElement("div", {
     className: "fade-up fade-up-d4 hero-stats"
-  }, stats.map((s, i) => /*#__PURE__*/React.createElement("div", {
+  }, HERO_STATS.map((s, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
-    style: {
-      flex: 1,
-      textAlign: "center",
-      padding: "0 10px",
-      borderRight: i < stats.length - 1 ? "1px solid var(--ink-line)" : "none"
-    }
+    className: "hero-stat"
   }, /*#__PURE__*/React.createElement("div", {
+    className: "hero-stat-n",
     style: {
-      fontSize: 32,
-      fontWeight: 800,
-      color: "var(--ink-emerald)",
-      letterSpacing: -1,
-      whiteSpace: "nowrap"
+      color: i === HERO_STATS.length - 1 ? 'var(--ink-emerald)' : 'var(--ink-label)'
     }
   }, /*#__PURE__*/React.createElement(AnimatedNumber, {
     target: s.number,
     suffix: s.suffix
   })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "var(--ink-faint)",
-      marginTop: 4
-    }
+    className: "hero-stat-l"
   }, s.label)))), /*#__PURE__*/React.createElement("div", _extends({
     className: "hero-dots"
   }, heroHover), HERO_SLIDES.map((sl, i) => /*#__PURE__*/React.createElement("button", {
@@ -4218,7 +4249,7 @@ function HanbitB2BPage() {
       pauseHero();
       goHero(i);
     }
-  }))))))), /*#__PURE__*/React.createElement(PageOnly, {
+  })))))), /*#__PURE__*/React.createElement(PageOnly, {
     on: 'home'
   }, (() => {
     const slot = getSlot('hero-banner');
@@ -4461,34 +4492,11 @@ function HanbitB2BPage() {
       maxWidth: 1200,
       margin: "0 auto"
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      marginBottom: 48
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 13,
-      fontWeight: 700,
-      color: "var(--color-primary-normal)",
-      letterSpacing: 2,
-      textTransform: "uppercase"
-    }
-  }, "Choose your track"), /*#__PURE__*/React.createElement("h2", {
-    className: "section-h2",
-    style: {
-      fontWeight: 800,
-      marginTop: 12,
-      letterSpacing: -1,
-      lineHeight: 1.3
-    }
-  }, "\uC5B4\uB5A4 \uBC29\uC2DD\uC774 \uC6B0\uB9AC \uC870\uC9C1\uC5D0 \uB9DE\uC744\uAE4C\uC694"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "var(--color-label-alternative)",
-      marginTop: 12,
-      fontSize: 16
-    }
-  }, "\uC138 \uAC08\uB798 \uC911 \uAC00\uAE4C\uC6B4 \uAC83\uBD80\uD130 \uC0B4\uD3B4\uBCF4\uC138\uC694. \uC11E\uC5B4\uC11C \uC124\uACC4\uD560 \uC218\uB3C4 \uC788\uC2B5\uB2C8\uB2E4.")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(SecHead, {
+    eyebrow: "Choose your track",
+    title: "\uC5B4\uB5A4 \uBC29\uC2DD\uC774 \uC6B0\uB9AC \uC870\uC9C1\uC5D0 \uB9DE\uC744\uAE4C\uC694",
+    sub: "\uC138 \uAC08\uB798 \uC911 \uAC00\uAE4C\uC6B4 \uAC83\uBD80\uD130 \uC0B4\uD3B4\uBCF4\uC138\uC694. \uC11E\uC5B4\uC11C \uC124\uACC4\uD560 \uC218\uB3C4 \uC788\uC2B5\uB2C8\uB2E4."
+  }), /*#__PURE__*/React.createElement("div", {
     className: "track-grid"
   }, [{
     page: 'online',
@@ -6172,35 +6180,11 @@ function HanbitB2BPage() {
       maxWidth: 1200,
       margin: "0 auto"
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      marginBottom: 44
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 13,
-      fontWeight: 700,
-      color: "var(--color-primary-normal)",
-      letterSpacing: 2
-    }
-  }, "COURSE BROCHURE"), /*#__PURE__*/React.createElement("h2", {
-    className: "section-h2",
-    style: {
-      fontWeight: 800,
-      marginTop: 12,
-      letterSpacing: -1
-    }
-  }, "\uACFC\uC815 \uC18C\uAC1C\uC11C \uB0B4\uB824\uBC1B\uAE30"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "var(--color-label-alternative)",
-      marginTop: 12,
-      fontSize: 16,
-      maxWidth: 580,
-      margin: "12px auto 0",
-      lineHeight: 1.7
-    }
-  }, "\uCEE4\uB9AC\uD058\uB7FC \xB7 \uB300\uC0C1 \xB7 \uC6B4\uC601 \uBC29\uC2DD\uC774 \uC815\uB9AC\uB41C \uC18C\uAC1C\uC11C\uC785\uB2C8\uB2E4.", /*#__PURE__*/React.createElement("br", null), "\uC0AC\uB0B4 \uAC80\uD1A0\uB098 \uD488\uC758\uC5D0 \uADF8\uB300\uB85C \uD65C\uC6A9\uD558\uC2E4 \uC218 \uC788\uC2B5\uB2C8\uB2E4.")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(SecHead, {
+    eyebrow: "Course brochure",
+    title: "\uACFC\uC815 \uC18C\uAC1C\uC11C \uB0B4\uB824\uBC1B\uAE30",
+    sub: "\uCEE4\uB9AC\uD058\uB7FC \xB7 \uB300\uC0C1 \xB7 \uC6B4\uC601 \uBC29\uC2DD\uC774 \uC815\uB9AC\uB41C \uC18C\uAC1C\uC11C\uC785\uB2C8\uB2E4. \uC0AC\uB0B4 \uAC80\uD1A0\uB098 \uD488\uC758\uC5D0 \uADF8\uB300\uB85C \uD65C\uC6A9\uD558\uC2E4 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+  }), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
