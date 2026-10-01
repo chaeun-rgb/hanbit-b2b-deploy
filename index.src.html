@@ -1096,23 +1096,64 @@ function HeroVisualConsult() {
 
 /* === 하위 페이지 전용 비주얼 === */
 function HeroVisualOffline() {
-  /* 기울인 폴라로이드는 편집물 톤과 안 맞고 캡션도 잘린다.
-     반듯한 모자이크 + 사진 안쪽 캡션으로 바꾼다. 틸 틴트를 얹어 팔레트에 붙인다. */
-  const shots = [
-    { src: 'refs/itcen-photo.jpg',      cap: '아이티센 · 사내 집합 교육', span: 2, h: 208 },
-    { src: 'refs/koryo-photo.jpg',      cap: '고려아카데미 · 실습 워크숍', span: 1, h: 148 },
-    { src: 'refs/kepcosolar-photo.jpg', cap: '한전솔라 · 현장 교육',      span: 1, h: 148 },
+  /* 사진은 본문 레퍼런스 섹션에 기업명·로고·수치와 함께 이미 있다.
+     히어로에 다시 깔면 중복이고, 흐림 처리된 스냅사진만으로는 톤도 안 맞는다.
+     여기서는 '집합 교육이 어떻게 굴러가는지'를 구조로 보여준다. */
+  const rows = [
+    ['교육 주제', '우리 회사 업무 자동화'],
+    ['대상',      '기획 · PM 직군'],
+    ['기간',      '2일 · 12시간'],
+    ['장소',      '사내 교육장 또는 외부'],
+  ];
+  const days = [
+    { d: 'DAY 1', t: '과제 정의 → 도구 실습', s: '실제 업무에서 과제를 고른다' },
+    { d: 'DAY 2', t: '팀별 구현 → 결과 발표', s: '강사 코칭 아래 직접 만든다' },
   ];
   return (
-    <div className="shot-grid">
-      {shots.map((p, i) => (
-        <figure key={i} className="shot" style={{ gridColumn: 'span ' + p.span, height: p.h }}>
-          <img src={p.src} alt={p.cap} loading="lazy" />
-          <figcaption>{p.cap}</figcaption>
-        </figure>
-      ))}
-      <p className="shot-note">고객사 동의 아래 촬영 · 초상권 보호를 위해 흐림 처리</p>
-    </div>
+    <React.Fragment>
+      <div className="ai-panel" style={{ position: "absolute", top: 36, right: 0, width: 372, zIndex: 1, boxShadow: "var(--shadow-lg)" }}>
+        <div className="ai-panel-inner">
+          <div style={{ display: "flex", alignItems: "baseline", marginBottom: 16 }}>
+            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1.2, color: "var(--color-label-assistive)" }}>OFFLINE PROGRAM</span>
+            <span style={{ marginLeft: "auto", fontSize: 10, fontWeight: 700, color: "var(--color-label-assistive)", background: "var(--color-fill-normal)", padding: "4px 9px", borderRadius: "var(--radius-pill)" }}>설계 예시</span>
+          </div>
+          <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "auto 1fr", rowGap: 9, columnGap: 14 }}>
+            {rows.map(([k, v]) => (
+              <React.Fragment key={k}>
+                <dt style={{ fontSize: 12, color: "var(--color-label-alternative)", whiteSpace: "nowrap" }}>{k}</dt>
+                <dd style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--color-label-strong)", textAlign: "right" }}>{v}</dd>
+              </React.Fragment>
+            ))}
+          </dl>
+          <div style={{ margin: "18px 0 0", paddingTop: 16, borderTop: "1px solid var(--color-line-alternative)", display: "flex", flexDirection: "column", gap: 13 }}>
+            {days.map((x, i) => (
+              <div key={i} style={{ display: "flex", gap: 11 }}>
+                <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 800, letterSpacing: 0.4, color: "#fff",
+                               background: "var(--color-primary-cta)", padding: "4px 8px", borderRadius: "var(--radius-xs)", height: "fit-content" }}>{x.d}</span>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "var(--color-label-strong)", lineHeight: 1.45 }}>{x.t}</div>
+                  <div style={{ fontSize: 11.5, color: "var(--color-label-alternative)", marginTop: 2 }}>{x.s}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: 16, padding: "13px 14px", borderRadius: "var(--radius-sm)", background: "var(--color-primary-tint)", display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--color-primary-heavy)", whiteSpace: "nowrap" }}>교육이 끝나면</span>
+            <span style={{ marginLeft: "auto", fontSize: 12.5, fontWeight: 800, color: "var(--color-label-strong)", textAlign: "right" }}>각자 쓰는 자동화 프로그램 1개</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="hero-float-card card-3" style={{ bottom: 4, left: -14, width: 238, zIndex: 2 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ width: 32, height: 32, borderRadius: "var(--radius-sm)", background: "var(--color-primary-tint)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 800, color: "var(--color-primary-heavy)" }}>2</div>
+          <div>
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--color-label-strong)" }}>전문 강사 + 전담 매니저</div>
+            <div style={{ fontSize: 10.5, color: "var(--color-label-alternative)" }}>현장 세팅부터 운영까지 동행</div>
+          </div>
+        </div>
+      </div>
+    </React.Fragment>
   );
 }
 
@@ -1747,7 +1788,6 @@ function HanbitB2BPage() {
             margin: 0 auto calc(-448px * 0.58); left: 50%; margin-left: -215px;
             pointer-events: none;
           }
-          .page-head-visual .shot:hover,
           .page-head-visual .case-tile:hover { transform: none; }
         }
         .page-head-eyebrow {
@@ -1787,38 +1827,6 @@ function HanbitB2BPage() {
           .page-head-cta .cta-primary, .page-head-cta .cta-secondary { width: 100%; justify-content: center; text-align: center; }
           .page-chips { margin-top: 20px; gap: 6px; }
           .page-chip { font-size: 11.5px; padding: 5px 11px; }
-        }
-
-        /* 오프라인 — 현장 사진 모자이크 */
-        .shot-grid {
-          position: absolute; inset: 0;
-          display: grid; grid-template-columns: 1fr 1fr;
-          gap: 12px; align-content: start;
-        }
-        .shot {
-          position: relative; margin: 0; overflow: hidden;
-          border-radius: var(--radius-md);
-          border: 1px solid rgba(92,102,118,0.14);
-          box-shadow: var(--shadow-md);
-        }
-        .shot img {
-          display: block; width: 100%; height: 100%; object-fit: cover;
-          /* 흐림이 '초점 나간 사진'이 아니라 의도된 처리로 읽히게 톤을 통일한다 */
-          filter: saturate(0.82) contrast(1.03);
-        }
-        .shot::after {
-          content: ''; position: absolute; inset: 0; pointer-events: none;
-          background: linear-gradient(180deg, rgba(13,148,136,0.10) 0%, rgba(13,148,136,0.04) 42%, rgba(6,19,26,0.62) 100%);
-        }
-        .shot figcaption {
-          position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
-          padding: 10px 12px; font-size: 11.5px; font-weight: 600;
-          color: #ffffff; letter-spacing: -0.2px;
-          text-shadow: 0 1px 3px rgba(0,0,0,0.4);
-        }
-        .shot-note {
-          grid-column: span 2; margin: 2px 0 0;
-          font-size: 11.5px; color: var(--color-label-assistive); letter-spacing: -0.2px;
         }
 
         /* 고객 사례 — 로고 타일 */
@@ -1914,7 +1922,7 @@ function HanbitB2BPage() {
           .hero-ctas { order: 1; }
           .hero-visual { order: 2; height: 214px; overflow: hidden; margin: 22px 0 0; }
           .hero-visual-in { right: auto; left: 0; transform: scale(0.44); transform-origin: top left; }
-          .hero-visual .shot:hover, .hero-visual .case-tile:hover { transform: none; }
+          .hero-visual .case-tile:hover { transform: none; }
         }
         @media (max-width: 680px) {
           /* 상단 고정 헤더(61px) 아래로 */
