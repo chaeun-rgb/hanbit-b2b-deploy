@@ -162,6 +162,26 @@
     /* 채움 버튼 전용 — #0d9488 위 흰 글자는 3.7:1로 AA(4.5) 미달이라 한 단 짙게 쓴다 */
     --color-primary-cta: #0f766e;
 
+    /* === 모서리 반경 — 다섯 단계 (DESIGN_GUIDE.md §6) ===
+       흩어져 있던 2·4·5·7·8·11·12·16·18·22·24를 여기로 흡수한다 */
+    --radius-xs: 6px;      /* 태그·작은 배지 */
+    --radius-sm: 10px;     /* 버튼·입력창 */
+    --radius-md: 14px;     /* 카드 */
+    --radius-lg: 20px;     /* 큰 패널·모달 */
+    --radius-pill: 100px;  /* 알약 */
+
+    /* === 그림자 — 세 단계 ===
+       흰 배경에서 0 30px 70px 같은 깊은 그림자는 과하다 */
+    --shadow-sm: 0 2px 10px rgba(3,7,18,0.05);
+    --shadow-md: 0 6px 22px rgba(3,7,18,0.07);
+    --shadow-lg: 0 16px 44px rgba(3,7,18,0.10);
+    --shadow-teal: 0 8px 26px rgba(13,148,136,0.22);  /* 강조 버튼·패널 */
+    /* 코드에서 쓰이는데 선언이 없던 변수 — 그림자가 아예 안 나오고 있었다 */
+    --shadow-card: var(--shadow-md);
+
+    /* 본문 글줄 최대 폭 — 긴 문단이 화면 끝까지 늘어지지 않게 */
+    --measure: 760px;
+
     /* Label (텍스트) */
     --color-label-strong: #000000;
     --color-label-normal: #030712;
@@ -832,16 +852,16 @@ function HeroVisualBrand() {
   return (
     <React.Fragment>
             {/* Focal AI dashboard panel with rotating gradient border */}
-            <div className="ai-panel" style={{ position: "absolute", top: 44, left: "50%", transform: "translateX(-50%)", width: 364, zIndex: 1, boxShadow: "0 30px 70px rgba(3,7,18,0.14)" }}>
+            <div className="ai-panel" style={{ position: "absolute", top: 44, left: "50%", transform: "translateX(-50%)", width: 364, zIndex: 1, boxShadow: "var(--shadow-lg)" }}>
               <div className="ai-panel-inner">
                 <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 18 }}>
-                  <div style={{ width: 38, height: 38, borderRadius: 11, background: "linear-gradient(135deg, var(--color-primary-normal), #2bc6ff)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19, color: "#fff" }}>✦</div>
+                  <div style={{ width: 38, height: 38, borderRadius: "var(--radius-sm)", background: "linear-gradient(135deg, var(--color-primary-normal), #2bc6ff)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19, color: "#fff" }}>✦</div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 14, fontWeight: 800, color: "var(--color-label-strong)", letterSpacing: -0.3 }}>AI 맞춤 러닝 트랙</div>
                     <div style={{ fontSize: 11, color: "var(--color-label-alternative)" }}>직무·수준별 자동 설계</div>
                   </div>
                   {/* 아래 퍼센트는 화면 예시다. 실측값처럼 보이지 않게 표시한다 */}
-                  <span style={{ fontSize: 10, fontWeight: 700, color: "var(--color-label-assistive)", background: "var(--color-fill-normal)", padding: "4px 9px", borderRadius: 100 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "var(--color-label-assistive)", background: "var(--color-fill-normal)", padding: "4px 9px", borderRadius: "var(--radius-pill)" }}>
                     예시 화면
                   </span>
                 </div>
@@ -853,8 +873,8 @@ function HeroVisualBrand() {
                         <span style={{ fontSize: 12, fontWeight: 600, color: "var(--color-label-neutral)" }}>{sk.n}</span>
                         <span style={{ fontSize: 12, fontWeight: 700, color: "var(--color-primary-heavy)" }}>{sk.v}%</span>
                       </div>
-                      <div style={{ height: 7, borderRadius: 100, background: "var(--color-fill-normal)", overflow: "hidden" }}>
-                        <div className="skill-fill" style={{ width: sk.v + "%", height: "100%", borderRadius: 100, background: "linear-gradient(90deg, var(--color-primary-normal), #2bc6ff)" }} />
+                      <div style={{ height: 7, borderRadius: "var(--radius-pill)", background: "var(--color-fill-normal)", overflow: "hidden" }}>
+                        <div className="skill-fill" style={{ width: sk.v + "%", height: "100%", borderRadius: "var(--radius-pill)", background: "linear-gradient(90deg, var(--color-primary-normal), #2bc6ff)" }} />
                       </div>
                     </div>
                   ))}
@@ -864,7 +884,7 @@ function HeroVisualBrand() {
                   <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-label-alternative)", marginBottom: 10 }}>월간 학습 활동</div>
                   <div style={{ display: "flex", alignItems: "flex-end", gap: 7, height: 44 }}>
                     {[40, 56, 48, 72, 65, 88, 80].map((h, i) => (
-                      <div key={i} style={{ flex: 1, height: h + "%", borderRadius: 4, background: i >= 5 ? "var(--color-primary-normal)" : "var(--color-primary-soft)" }} />
+                      <div key={i} style={{ flex: 1, height: h + "%", borderRadius: "var(--radius-xs)", background: i >= 5 ? "var(--color-primary-normal)" : "var(--color-primary-soft)" }} />
                     ))}
                   </div>
                 </div>
@@ -882,7 +902,7 @@ function HeroVisualBrand() {
             {/* float: 도서+영상 통합 */}
             <div className="hero-float-card card-3" style={{ bottom: 24, left: -16, width: 226 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 11 }}>
-                <div style={{ width: 34, height: 34, borderRadius: 10, background: "var(--color-primary-tint)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17 }}>📚</div>
+                <div style={{ width: 34, height: 34, borderRadius: "var(--radius-sm)", background: "var(--color-primary-tint)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17 }}>📚</div>
                 <div>
                   <div style={{ fontSize: 12, fontWeight: 700, color: "var(--color-label-strong)" }}>도서+영상 통합 학습</div>
                   <div style={{ fontSize: 10, color: "var(--color-label-alternative)" }}>업계 유일 · O'Reilly · Packt</div>
@@ -890,7 +910,7 @@ function HeroVisualBrand() {
               </div>
               <div style={{ display: "flex", gap: 5 }}>
                 {["Python", "AI", "Cloud"].map((t, i) => (
-                  <span key={i} style={{ fontSize: 10, fontWeight: 600, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "3px 9px", borderRadius: 100 }}>{t}</span>
+                  <span key={i} style={{ fontSize: 10, fontWeight: 600, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "3px 9px", borderRadius: "var(--radius-pill)" }}>{t}</span>
                 ))}
               </div>
             </div>
@@ -907,19 +927,19 @@ function HeroVisualResource() {
   ];
   return (
     <React.Fragment>
-      <div className="ai-panel" style={{ position: "absolute", top: 52, left: "50%", transform: "translateX(-50%)", width: 364, zIndex: 1, boxShadow: "0 30px 70px rgba(3,7,18,0.14)" }}>
+      <div className="ai-panel" style={{ position: "absolute", top: 52, left: "50%", transform: "translateX(-50%)", width: 364, zIndex: 1, boxShadow: "var(--shadow-lg)" }}>
         <div className="ai-panel-inner">
           <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 18 }}>
-            <div style={{ width: 38, height: 38, borderRadius: 11, background: "linear-gradient(135deg, #0d9488, #2dd4bf)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, color: "#fff" }}>PDF</div>
+            <div style={{ width: 38, height: 38, borderRadius: "var(--radius-sm)", background: "linear-gradient(135deg, #0d9488, #2dd4bf)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, color: "#fff" }}>PDF</div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 14, fontWeight: 800, color: "var(--color-label-strong)", letterSpacing: -0.3 }}>IT 프로젝트관리 프롬프트</div>
               <div style={{ fontSize: 11, color: "var(--color-label-alternative)" }}>25페이지 · 프롬프트 25개</div>
             </div>
-            <span style={{ fontSize: 10, fontWeight: 700, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "4px 9px", borderRadius: 100 }}>무료</span>
+            <span style={{ fontSize: 10, fontWeight: 700, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "4px 9px", borderRadius: "var(--radius-pill)" }}>무료</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 9, marginBottom: 16 }}>
             {rows.map((r, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, background: "var(--color-bg-alternative)", border: "1px solid var(--color-line-alternative)" }}>
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: "var(--radius-sm)", background: "var(--color-bg-alternative)", border: "1px solid var(--color-line-alternative)" }}>
                 <span style={{ fontSize: 10, fontWeight: 800, color: "var(--color-primary-heavy)", fontVariantNumeric: "tabular-nums" }}>{r.no}</span>
                 <span style={{ fontSize: 12, fontWeight: 600, color: "var(--color-label-neutral)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.t}</span>
               </div>
@@ -933,7 +953,7 @@ function HeroVisualResource() {
       </div>
       <div className="hero-float-card card-2" style={{ top: 6, right: -10, width: 190 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 10, background: "var(--color-primary-tint)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>✉️</div>
+          <div style={{ width: 32, height: 32, borderRadius: "var(--radius-sm)", background: "var(--color-primary-tint)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>✉️</div>
           <div>
             <div style={{ fontSize: 12, fontWeight: 700, color: "var(--color-label-strong)" }}>이메일로 즉시 발송</div>
             <div style={{ fontSize: 10, color: "var(--color-label-alternative)" }}>신청 후 바로 받아보세요</div>
@@ -944,7 +964,7 @@ function HeroVisualResource() {
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-label-alternative)", marginBottom: 10 }}>이런 업무에 씁니다</div>
         <div style={{ display: "flex", gap: 5 }}>
           {["기획", "일정 관리", "보고서"].map((t, i) => (
-            <span key={i} style={{ fontSize: 10, fontWeight: 600, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "3px 9px", borderRadius: 100 }}>{t}</span>
+            <span key={i} style={{ fontSize: 10, fontWeight: 600, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "3px 9px", borderRadius: "var(--radius-pill)" }}>{t}</span>
           ))}
         </div>
       </div>
@@ -955,15 +975,15 @@ function HeroVisualResource() {
 function HeroVisualDiagnosis() {
   return (
     <React.Fragment>
-      <div className="ai-panel" style={{ position: "absolute", top: 40, left: "50%", transform: "translateX(-50%)", width: 364, zIndex: 1, boxShadow: "0 30px 70px rgba(3,7,18,0.14)" }}>
+      <div className="ai-panel" style={{ position: "absolute", top: 40, left: "50%", transform: "translateX(-50%)", width: 364, zIndex: 1, boxShadow: "var(--shadow-lg)" }}>
         <div className="ai-panel-inner">
           <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 16 }}>
-            <div style={{ width: 38, height: 38, borderRadius: 11, background: "linear-gradient(135deg, #6366f1, #2dd4bf)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, color: "#fff" }}>📊</div>
+            <div style={{ width: 38, height: 38, borderRadius: "var(--radius-sm)", background: "linear-gradient(135deg, #6366f1, #2dd4bf)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, color: "#fff" }}>📊</div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 14, fontWeight: 800, color: "var(--color-label-strong)", letterSpacing: -0.3 }}>AI 성숙도 진단</div>
               <div style={{ fontSize: 11, color: "var(--color-label-alternative)" }}>20문항 · 약 3분 소요</div>
             </div>
-            <span style={{ fontSize: 10, fontWeight: 700, color: "var(--color-label-assistive)", background: "var(--color-fill-normal)", padding: "4px 9px", borderRadius: 100 }}>예시</span>
+            <span style={{ fontSize: 10, fontWeight: 700, color: "var(--color-label-assistive)", background: "var(--color-fill-normal)", padding: "4px 9px", borderRadius: "var(--radius-pill)" }}>예시</span>
           </div>
           {/* 점수 게이지 */}
           <div style={{ marginBottom: 18 }}>
@@ -971,8 +991,8 @@ function HeroVisualDiagnosis() {
               <span style={{ fontSize: 11, color: "var(--color-label-alternative)" }}>진단 점수</span>
               <span style={{ fontSize: 12, fontWeight: 800, color: "var(--color-primary-heavy)", fontVariantNumeric: "tabular-nums" }}>34 / 80점</span>
             </div>
-            <div style={{ position: "relative", height: 8, borderRadius: 100, background: "var(--color-fill-normal)", overflow: "hidden" }}>
-              <div className="skill-fill" style={{ width: "42%", height: "100%", borderRadius: 100, background: "linear-gradient(90deg, #6366f1, var(--color-primary-normal))" }} />
+            <div style={{ position: "relative", height: 8, borderRadius: "var(--radius-pill)", background: "var(--color-fill-normal)", overflow: "hidden" }}>
+              <div className="skill-fill" style={{ width: "42%", height: "100%", borderRadius: "var(--radius-pill)", background: "linear-gradient(90deg, #6366f1, var(--color-primary-normal))" }} />
             </div>
           </div>
           {/* 4단계 */}
@@ -980,10 +1000,10 @@ function HeroVisualDiagnosis() {
             {MATURITY_LEVELS.map((lv) => {
               const on = lv.lv === 2;
               return (
-                <div key={lv.lv} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: 10,
+                <div key={lv.lv} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: "var(--radius-sm)",
                   background: on ? "var(--color-primary-tint)" : "var(--color-bg-alternative)",
                   border: "1px solid " + (on ? "var(--color-primary-normal)" : "var(--color-line-alternative)") }}>
-                  <span style={{ width: 20, height: 20, borderRadius: 6, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
+                  <span style={{ width: 20, height: 20, borderRadius: "var(--radius-xs)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: 10, fontWeight: 800, color: on ? "#fff" : "var(--color-label-assistive)",
                     background: on ? "var(--color-primary-normal)" : "var(--color-fill-normal)" }}>{lv.lv}</span>
                   <span style={{ fontSize: 12, fontWeight: on ? 800 : 600, color: on ? "var(--color-primary-heavy)" : "var(--color-label-neutral)" }}>{lv.name}</span>
@@ -1004,7 +1024,7 @@ function HeroVisualDiagnosis() {
       </div>
       <div className="hero-float-card card-3" style={{ bottom: 16, left: -18, width: 244 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 10, background: "var(--color-primary-tint)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>🗂️</div>
+          <div style={{ width: 32, height: 32, borderRadius: "var(--radius-sm)", background: "var(--color-primary-tint)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>🗂️</div>
           <div>
             <div style={{ fontSize: 12, fontWeight: 700, color: "var(--color-label-strong)" }}>단계별 커리큘럼 자동 매칭</div>
             <div style={{ fontSize: 10, color: "var(--color-label-alternative)" }}>6H · 12H · 18H · 24H 과정</div>
@@ -1025,15 +1045,15 @@ function HeroVisualConsult() {
   return (
     <React.Fragment>
       {/* 오른쪽으로 붙여 브랜드 슬라이드와 무게중심을 바꾼다 */}
-      <div className="ai-panel" style={{ position: "absolute", top: 98, right: 0, width: 352, zIndex: 1, boxShadow: "0 30px 70px rgba(3,7,18,0.14)" }}>
+      <div className="ai-panel" style={{ position: "absolute", top: 98, right: 0, width: 352, zIndex: 1, boxShadow: "var(--shadow-lg)" }}>
         <div className="ai-panel-inner">
           <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 18 }}>
-            <div style={{ width: 38, height: 38, borderRadius: 11, background: "linear-gradient(135deg, #f59e0b, #0d9488)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, color: "#fff" }}>💬</div>
+            <div style={{ width: 38, height: 38, borderRadius: "var(--radius-sm)", background: "linear-gradient(135deg, #f59e0b, #0d9488)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, color: "#fff" }}>💬</div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 14, fontWeight: 800, color: "var(--color-label-strong)", letterSpacing: -0.3 }}>무료 교육 상담</div>
               <div style={{ fontSize: 11, color: "var(--color-label-alternative)" }}>전담 매니저 1:1 진행</div>
             </div>
-            <span style={{ fontSize: 10, fontWeight: 700, color: "#b45309", background: "#fef3c7", padding: "4px 9px", borderRadius: 100 }}>무료</span>
+            <span style={{ fontSize: 10, fontWeight: 700, color: "#b45309", background: "#fef3c7", padding: "4px 9px", borderRadius: "var(--radius-pill)" }}>무료</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
             {steps.map((st, i) => (
@@ -1063,7 +1083,7 @@ function HeroVisualConsult() {
       </div>
       <div className="hero-float-card card-3" style={{ bottom: 26, left: 6, width: 244, zIndex: 2 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 10, background: "#fef3c7", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>📄</div>
+          <div style={{ width: 32, height: 32, borderRadius: "var(--radius-sm)", background: "#fef3c7", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>📄</div>
           <div>
             <div style={{ fontSize: 12, fontWeight: 700, color: "var(--color-label-strong)" }}>커리큘럼 제안서 무료</div>
             <div style={{ fontSize: 10, color: "var(--color-label-alternative)" }}>견적·일정 포함해 보내드립니다</div>
@@ -1104,7 +1124,7 @@ function HeroVisualCurriculum() {
     { lv: '04', n: '전문가', s: '사내 전파',   c: '#f59e0b', w: '58%',  cnt: '맞춤 설계' },
   ];
   return (
-    <div className="ai-panel" style={{ position: 'absolute', top: 44, left: '50%', transform: 'translateX(-50%)', width: 372, zIndex: 1, boxShadow: '0 30px 70px rgba(3,7,18,0.14)' }}>
+    <div className="ai-panel" style={{ position: 'absolute', top: 44, left: '50%', transform: 'translateX(-50%)', width: 372, zIndex: 1, boxShadow: 'var(--shadow-lg)' }}>
       <div className="ai-panel-inner">
         <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1, color: 'var(--color-label-assistive)', marginBottom: 14 }}>COURSE ROADMAP</div>
         {tiers.map((t, i) => (
@@ -1115,8 +1135,8 @@ function HeroVisualCurriculum() {
               <span style={{ fontSize: 11, color: 'var(--color-label-alternative)' }}>{t.s}</span>
               <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, color: t.c }}>{t.cnt}</span>
             </div>
-            <div style={{ height: 8, borderRadius: 100, background: 'var(--color-fill-normal)', overflow: 'hidden' }}>
-              <div className="skill-fill" style={{ width: t.w, height: '100%', borderRadius: 100, background: t.c }} />
+            <div style={{ height: 8, borderRadius: "var(--radius-pill)", background: 'var(--color-fill-normal)', overflow: 'hidden' }}>
+              <div className="skill-fill" style={{ width: t.w, height: '100%', borderRadius: "var(--radius-pill)", background: t.c }} />
             </div>
           </div>
         ))}
@@ -1191,7 +1211,7 @@ const PRIVACY_POLICY_URL = 'https://www.hanbit.co.kr/member/privacy_policy.html'
 
 function ConsentBox({ checked, onChange, items, purpose }) {
   return (
-    <div style={{ background: 'var(--color-bg-alternative)', border: '1px solid var(--color-line-alternative)', borderRadius: 10, padding: '14px 16px', marginBottom: 16 }}>
+    <div style={{ background: 'var(--color-bg-alternative)', border: '1px solid var(--color-line-alternative)', borderRadius: "var(--radius-sm)", padding: '14px 16px', marginBottom: 16 }}>
       <label style={{ display: 'flex', alignItems: 'flex-start', gap: 9, cursor: 'pointer' }}>
         <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)}
                style={{ width: 17, height: 17, marginTop: 1, flexShrink: 0, accentColor: 'var(--color-primary-normal)', cursor: 'pointer' }} />
@@ -1649,7 +1669,7 @@ function HanbitB2BPage() {
         .gnb.scrolled {
           background: rgba(255,255,255,0.96);
           border-bottom-color: var(--color-line-alternative);
-          box-shadow: 0 1px 14px rgba(0,0,0,0.05);
+          box-shadow: var(--shadow-sm);
         }
         .gnb-inner {
           max-width: 1200px; margin: 0 auto; padding: 0 20px;
@@ -1674,7 +1694,7 @@ function HanbitB2BPage() {
         .gnb-link.on { color: var(--color-primary-heavy); font-weight: 700; position: relative; }
         .gnb-link.on::after {
           content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
-          height: 2px; border-radius: 2px; background: var(--color-primary-normal);
+          height: 2px; border-radius: var(--radius-xs); background: var(--color-primary-normal);
         }
         .gnb.scrolled .gnb-link { color: var(--color-label-neutral); }
         .gnb.scrolled .gnb-link:hover { color: var(--color-primary-heavy); }
@@ -1682,7 +1702,7 @@ function HanbitB2BPage() {
           margin-left: auto; flex-shrink: 0;
           background: var(--color-primary-cta); color: #fff;
           border: none; font-family: inherit; cursor: pointer;
-          font-size: 14px; font-weight: 700; padding: 10px 20px; border-radius: 8px;
+          font-size: 14px; font-weight: 700; padding: 10px 20px; border-radius: var(--radius-sm);
           transition: background .15s; white-space: nowrap;
         }
         .gnb-cta:hover { background: var(--color-primary-heavy); }
@@ -1734,7 +1754,7 @@ function HanbitB2BPage() {
           display: inline-flex; align-items: center; gap: 8px;
           padding: 7px 15px 7px 12px; margin-bottom: 20px;
           background: rgba(255,255,255,0.78); border: 1px solid rgba(13,148,136,0.20);
-          box-shadow: 0 2px 14px rgba(13,148,136,0.10); border-radius: 100px;
+          box-shadow: 0 2px 10px rgba(13,148,136,0.10); border-radius: var(--radius-pill);
           font-size: 12.5px; font-weight: 800; letter-spacing: 0.2px; color: #0d8579;
           backdrop-filter: blur(8px);
         }
@@ -1756,7 +1776,7 @@ function HanbitB2BPage() {
         .page-chip {
           font-size: 12.5px; font-weight: 600; color: var(--color-primary-heavy);
           background: rgba(13,148,136,0.09); border: 1px solid rgba(13,148,136,0.16);
-          padding: 6px 13px; border-radius: 100px;
+          padding: 6px 13px; border-radius: var(--radius-pill);
         }
         @media (min-width: 768px) { .page-head-title { font-size: 40px; } }
         @media (max-width: 680px) {
@@ -1771,13 +1791,13 @@ function HanbitB2BPage() {
 
         /* 오프라인 — 현장 사진 콜라주 */
         .shot-card {
-          position: absolute; margin: 0; border-radius: 14px; overflow: hidden;
+          position: absolute; margin: 0; border-radius: var(--radius-md); overflow: hidden;
           background: #fff; padding: 8px 8px 0;
           border: 1px solid rgba(13,148,136,0.14);
-          box-shadow: 0 14px 38px rgba(3,7,18,0.12);
+          box-shadow: var(--shadow-md);
           transition: transform .35s ease;
         }
-        .shot-card img { display: block; width: 100%; height: 132px; object-fit: cover; border-radius: 9px; }
+        .shot-card img { display: block; width: 100%; height: 132px; object-fit: cover; border-radius: var(--radius-sm); }
         .shot-card figcaption {
           font-size: 11px; font-weight: 600; color: var(--color-label-alternative);
           padding: 8px 4px 9px; white-space: nowrap;
@@ -1790,13 +1810,13 @@ function HanbitB2BPage() {
           display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
         }
         .case-tile {
-          aspect-ratio: 3 / 2; border-radius: 14px; background: #fff;
+          aspect-ratio: 3 / 2; border-radius: var(--radius-md); background: #fff;
           border: 1px solid rgba(13,148,136,0.14);
-          box-shadow: 0 8px 26px rgba(3,7,18,0.07);
+          box-shadow: var(--shadow-md);
           display: flex; align-items: center; justify-content: center; padding: 14px;
           transition: transform .25s ease, box-shadow .25s ease;
         }
-        .case-tile:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(3,7,18,0.11); }
+        .case-tile:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
         .case-tile img { max-width: 100%; max-height: 40px; object-fit: contain; filter: grayscale(1) opacity(0.66); }
         .case-tile-more {
           font-size: 13px; font-weight: 800; color: var(--color-primary-heavy);
@@ -1862,7 +1882,7 @@ function HanbitB2BPage() {
 
         /* 도트 대신 4칸 진행 바 */
         .hero-dots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
-        .hero-dot { height: 3px; border: none; padding: 0; cursor: pointer; border-radius: 2px; background: var(--ink-line); transition: background .22s; }
+        .hero-dot { height: 3px; border: none; padding: 0; cursor: pointer; border-radius: var(--radius-xs); background: var(--ink-line); transition: background .22s; }
         .hero-dot:hover { background: rgba(13,148,136,0.45); }
         .hero-dot.on { background: var(--ink-emerald); }
 
@@ -1898,7 +1918,7 @@ function HanbitB2BPage() {
 
         /* === 다운로드 완료 → 상담 브리지 === */
         .bridge {
-          text-align: left; border-radius: 16px; padding: 20px 20px 18px;
+          text-align: left; border-radius: var(--radius-md); padding: 20px 20px 18px;
           background: var(--color-primary-tint); border: 1px solid rgba(13,148,136,0.20);
         }
         .bridge-t {
@@ -1921,7 +1941,7 @@ function HanbitB2BPage() {
           .bro-card {
             display: grid !important; grid-template-columns: 1fr auto;
             align-items: center; column-gap: 12px;
-            padding: 14px 16px !important; border-radius: 12px !important;
+            padding: 14px 16px !important; border-radius: var(--radius-sm) !important;
           }
           .bro-head { grid-column: 1; margin-bottom: 6px !important; justify-content: flex-start !important; gap: 8px; }
           .bro-title { grid-column: 1; font-size: 14.5px !important; margin-bottom: 0 !important; word-break: keep-all; }
@@ -1965,7 +1985,7 @@ function HanbitB2BPage() {
         .track-card {
           display: flex; flex-direction: column;
           background: var(--color-bg-normal); border: 1px solid var(--color-line-normal);
-          border-radius: 18px; padding: 28px 26px 24px;
+          border-radius: var(--radius-lg); padding: 28px 26px 24px;
           text-decoration: none; color: inherit; position: relative; overflow: hidden;
           transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
         }
@@ -1976,13 +1996,13 @@ function HanbitB2BPage() {
         }
         .track-card:hover {
           transform: translateY(-4px); border-color: rgba(13,148,136,0.34);
-          box-shadow: 0 16px 40px rgba(3,7,18,0.09);
+          box-shadow: var(--shadow-lg);
         }
         .track-card:hover::before { transform: scaleX(1); }
         .track-tag {
           display: inline-flex; align-items: center; gap: 7px; align-self: flex-start;
           font-size: 12.5px; font-weight: 800; color: var(--color-primary-heavy);
-          background: var(--color-primary-tint); padding: 6px 13px; border-radius: 100px;
+          background: var(--color-primary-tint); padding: 6px 13px; border-radius: var(--radius-pill);
         }
         .track-pain {
           font-size: 13px; color: var(--color-label-alternative);
@@ -2020,7 +2040,7 @@ function HanbitB2BPage() {
         }
         .offer-item {
           background: var(--color-bg-normal); border: 1px solid var(--color-line-normal);
-          border-radius: 14px; padding: 16px 18px;
+          border-radius: var(--radius-md); padding: 16px 18px;
           display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto;
           column-gap: 10px; row-gap: 2px; align-items: center;
         }
@@ -2044,7 +2064,7 @@ function HanbitB2BPage() {
         /* === 폼 안의 '선택' 접힘 영역 === */
         .form-more {
           border: 1px dashed var(--color-line-normal);
-          border-radius: 12px; margin-bottom: 24px; background: var(--color-bg-alternative);
+          border-radius: var(--radius-sm); margin-bottom: 24px; background: var(--color-bg-alternative);
         }
         .form-more-sum {
           list-style: none; cursor: pointer; user-select: none;
@@ -2062,7 +2082,7 @@ function HanbitB2BPage() {
         .form-more-tag {
           margin-left: auto; font-size: 11.5px; font-weight: 700;
           color: var(--color-label-assistive); background: var(--color-fill-normal);
-          padding: 3px 9px; border-radius: 100px;
+          padding: 3px 9px; border-radius: var(--radius-pill);
         }
         .form-more-body { padding: 2px 18px 4px; }
         @media (max-width: 680px) {
@@ -2073,7 +2093,7 @@ function HanbitB2BPage() {
         /* === 접기/펼치기 토글 === */
         .tg {
           border: 1px solid var(--color-line-normal);
-          border-radius: 14px; background: var(--color-bg-normal);
+          border-radius: var(--radius-md); background: var(--color-bg-normal);
           overflow: hidden; margin-bottom: 14px;
         }
         .tg-sum {
@@ -2153,13 +2173,13 @@ function HanbitB2BPage() {
         .hb-foot-bottom { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: 22px; }
         .hb-social { display: flex; gap: 10px; }
         .hb-social a {
-          width: 34px; height: 34px; border-radius: 999px; background: #e7e9ec; color: #555;
+          width: 34px; height: 34px; border-radius: var(--radius-pill); background: #e7e9ec; color: #555;
           display: flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.18s;
         }
         .hb-social a:hover { background: var(--color-primary-normal); color: #fff; }
         .hb-apps { display: flex; gap: 8px; }
         .hb-apps a {
-          display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 8px;
+          display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: var(--radius-sm);
           background: #111; color: #fff; font-size: 12px; font-weight: 600; text-decoration: none; transition: opacity 0.18s;
         }
         .hb-apps a:hover { opacity: 0.82; }
@@ -2193,9 +2213,9 @@ function HanbitB2BPage() {
 
         /* floating cards in hero visual */
         .hero-float-card {
-          position: absolute; border-radius: 16px; padding: 20px 24px;
+          position: absolute; border-radius: var(--radius-md); padding: 20px 24px;
           background: #ffffff; border: 1px solid rgba(13,148,136,0.14);
-          box-shadow: 0 8px 28px rgba(3,7,18,0.07); transition: transform 0.6s ease;
+          box-shadow: var(--shadow-md); transition: transform 0.6s ease;
         }
         .hero-float-card:hover { transform: translateY(-4px) scale(1.02); }
         .hero-float-card.card-1 { top: 0; left: 20px; width: 260px; animation: floatA 6s ease-in-out infinite; }
@@ -2218,9 +2238,9 @@ function HanbitB2BPage() {
         }
         @keyframes pulseRing { 0%{transform:scale(1);opacity:0.6} 100%{transform:scale(3.4);opacity:0} }
         /* focal AI panel with rotating gradient border */
-        .ai-panel { position: relative; border-radius: 22px; padding: 2px; isolation: isolate; }
+        .ai-panel { position: relative; border-radius: var(--radius-lg); padding: 2px; isolation: isolate; }
         .ai-panel::before {
-          content: ''; position: absolute; inset: 0; border-radius: 22px; z-index: -1; padding: 0;
+          content: ''; position: absolute; inset: 0; border-radius: var(--radius-lg); z-index: -1; padding: 0;
           background: conic-gradient(from var(--ang, 0deg), #0d9488, #2dd4bf, #e2fffe, #0d9488);
           animation: spinBorder 6s linear infinite;
         }
@@ -2229,7 +2249,7 @@ function HanbitB2BPage() {
         @supports not (background: conic-gradient(from 0deg, red, blue)) {
           .ai-panel::before { background: linear-gradient(135deg, #0d9488, #2dd4bf); animation: none; }
         }
-        .ai-panel-inner { background: #ffffff; border-radius: 20px; padding: 22px; }
+        .ai-panel-inner { background: #ffffff; border-radius: var(--radius-lg); padding: 22px; }
         .stat-card {
           text-align: center; padding: 20px;
           border-right: 1px solid rgba(255,255,255,0.1);
@@ -2238,13 +2258,13 @@ function HanbitB2BPage() {
 
         /* === CARDS === */
         .pain-card {
-          background: var(--color-bg-normal); border-radius: 16px; padding: 36px 32px;
+          background: var(--color-bg-normal); border-radius: var(--radius-md); padding: 36px 32px;
           border: 1px solid var(--color-line-normal); transition: all 0.4s ease;
           position: relative; overflow: hidden;
         }
         .pain-card:hover {
           transform: translateY(-6px);
-          box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+          box-shadow: var(--shadow-lg);
           border-color: var(--color-primary-normal);
         }
         .pain-card::after {
@@ -2255,13 +2275,13 @@ function HanbitB2BPage() {
         .pain-card:hover::after { transform: scaleX(1); }
 
         .diff-card {
-          padding: 48px 40px; border-radius: 20px;
+          padding: 48px 40px; border-radius: var(--radius-lg);
           background: var(--color-bg-normal); border: 1px solid var(--color-line-normal);
           transition: all 0.35s ease;
         }
         .diff-card:hover {
           background: var(--color-inverse-bg); color: var(--color-inverse-label); border-color: var(--color-inverse-bg);
-          transform: translateY(-4px); box-shadow: 0 24px 48px rgba(3,7,18,0.2);
+          transform: translateY(-4px); box-shadow: var(--shadow-lg);
         }
         .diff-card:hover .diff-subtitle { color: var(--color-primary-on-dark) !important; }
         .diff-card:hover .diff-desc { color: rgba(255,255,255,0.7) !important; }
@@ -2269,9 +2289,9 @@ function HanbitB2BPage() {
 
         /* === TABS === */
         .tab-btn {
-          padding: 12px 28px; border-radius: 100px; border: 1.5px solid var(--color-line-normal);
+          padding: 12px 28px; border-radius: var(--radius-pill); border: 1.5px solid var(--color-line-normal);
           background: transparent; cursor: pointer; font-size: 15px;
-          font-weight: 500; transition: all 0.3s ease; color: var(--color-label-alternative);
+          font-weight: 600; transition: all 0.3s ease; color: var(--color-label-alternative);
           font-family: inherit;
         }
         .tab-btn.active {
@@ -2281,17 +2301,17 @@ function HanbitB2BPage() {
 
         /* === CHIPS === */
         .course-chip {
-          display: inline-block; padding: 8px 18px; border-radius: 8px;
-          background: var(--color-fill-normal); font-size: 14px; font-weight: 500; color: var(--color-label-normal);
+          display: inline-block; padding: 8px 18px; border-radius: var(--radius-sm);
+          background: var(--color-fill-normal); font-size: 14px; font-weight: 600; color: var(--color-label-normal);
           margin: 4px; transition: all 0.2s;
         }
         .course-chip:hover { background: var(--color-primary-normal); color: var(--color-inverse-label); }
 
         .case-card {
-          background: var(--color-bg-normal); border-radius: 20px; padding: 40px;
+          background: var(--color-bg-normal); border-radius: var(--radius-lg); padding: 40px;
           border: 1px solid var(--color-line-normal); transition: all 0.3s;
         }
-        .case-card:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.06); }
+        .case-card:hover { box-shadow: var(--shadow-md); }
         .process-card {
           text-align: center; padding: 32px 24px; position: relative;
         }
@@ -2305,15 +2325,15 @@ function HanbitB2BPage() {
         /* === CTA === */
         .cta-primary {
           display: inline-block; padding: 16px 40px; background: var(--color-primary-cta);
-          color: #ffffff; border-radius: 12px; font-size: 16px; font-weight: 600;
+          color: #ffffff; border-radius: var(--radius-sm); font-size: 16px; font-weight: 600;
           text-decoration: none; border: none; cursor: pointer;
           transition: all 0.3s; font-family: inherit;
         }
-        .cta-primary:hover { background: var(--color-primary-heavy); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(3,174,160,0.3); }
+        .cta-primary:hover { background: var(--color-primary-heavy); transform: translateY(-2px); box-shadow: var(--shadow-teal); }
         .cta-secondary {
           display: inline-block; padding: 16px 40px;
           background: #ffffff; color: var(--color-primary-heavy); border: 1.5px solid rgba(13,148,136,0.34);
-          border-radius: 12px; font-size: 16px; font-weight: 600;
+          border-radius: var(--radius-sm); font-size: 16px; font-weight: 600;
           text-decoration: none; cursor: pointer; transition: all 0.3s; font-family: inherit;
         }
         .cta-secondary:hover { background: var(--color-primary-tint); border-color: var(--color-primary-normal); }
@@ -2321,7 +2341,7 @@ function HanbitB2BPage() {
         /* === FORM === */
         .form-input {
           width: 100%; padding: 14px 18px; border: 1.5px solid var(--color-line-normal);
-          border-radius: 10px; font-size: 15px; font-family: inherit;
+          border-radius: var(--radius-sm); font-size: 15px; font-family: inherit;
           transition: border-color 0.2s; background: var(--color-bg-normal); outline: none;
           color: var(--color-label-normal);
         }
@@ -2340,7 +2360,7 @@ function HanbitB2BPage() {
           .zigzag-row.reverse { flex-direction: row-reverse; }
         }
         .zigzag-visual {
-          flex: 0 0 100%; border-radius: 24px; overflow: hidden;
+          flex: 0 0 100%; border-radius: var(--radius-lg); overflow: hidden;
           background: var(--color-fill-alternative); min-height: 260px;
           display: flex; align-items: center; justify-content: center;
           position: relative;
@@ -2350,7 +2370,7 @@ function HanbitB2BPage() {
         .zigzag-tag {
           display: inline-block; font-size: 12px; font-weight: 700;
           color: var(--color-primary-heavy); background: var(--color-primary-tint);
-          padding: 5px 14px; border-radius: 100px; margin-bottom: 16px;
+          padding: 5px 14px; border-radius: var(--radius-pill); margin-bottom: 16px;
         }
         .zigzag-title { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.35; margin-bottom: 12px; }
         @media (min-width: 768px) { .zigzag-title { font-size: 32px; } }
@@ -2379,12 +2399,12 @@ function HanbitB2BPage() {
         }
         .testimonial-card {
           flex: 0 0 380px; background: var(--color-bg-normal);
-          border: 1px solid var(--color-line-normal); border-radius: 20px;
+          border: 1px solid var(--color-line-normal); border-radius: var(--radius-lg);
           padding: 32px; transition: all 0.3s; box-shadow: var(--shadow-card);
         }
         .testimonial-card:hover {
           transform: translateY(-4px);
-          box-shadow: 0 16px 40px rgba(3,7,18,0.08);
+          box-shadow: var(--shadow-lg);
         }
 
         /* === UPDATED BIG NUMBERS (+/- prefix, Featpaper-style) === */
@@ -2413,7 +2433,7 @@ function HanbitB2BPage() {
         }
         .partner-logo-item {
           display: inline-flex; align-items: center; justify-content: center;
-          padding: 10px 22px; margin: 4px; border-radius: 10px;
+          padding: 10px 22px; margin: 4px; border-radius: var(--radius-sm);
           background: var(--color-fill-alternative); border: 1px solid var(--color-line-alternative);
           font-size: 14px; font-weight: 600; color: var(--color-label-neutral);
           transition: all 0.25s;
@@ -2435,16 +2455,16 @@ function HanbitB2BPage() {
         /* === FEATURED COURSES === */
         .course-card-featured {
           background: var(--color-bg-normal); border: 1px solid var(--color-line-normal);
-          border-radius: 16px; padding: 28px; transition: all 0.3s; position: relative; overflow: hidden;
+          border-radius: var(--radius-md); padding: 28px; transition: all 0.3s; position: relative; overflow: hidden;
         }
         .course-card-featured:hover {
-          transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.08);
+          transform: translateY(-4px); box-shadow: var(--shadow-lg);
           border-color: var(--color-primary-normal);
         }
         .course-hot {
           position: absolute; top: 16px; right: 16px; font-size: 10px; font-weight: 800;
           color: #fff; background: var(--color-status-cautionary); padding: 4px 10px;
-          border-radius: 100px; letter-spacing: 0.5px;
+          border-radius: var(--radius-pill); letter-spacing: 0.5px;
         }
 
         /* === COMPARISON === */
@@ -2466,10 +2486,10 @@ function HanbitB2BPage() {
         .author-track:hover { animation-play-state: paused; }
         .author-card {
           background: var(--color-bg-normal); border: 1px solid var(--color-line-normal);
-          border-radius: 16px; padding: 20px; transition: all 0.3s;
+          border-radius: var(--radius-md); padding: 20px; transition: all 0.3s;
           width: 220px; flex: 0 0 auto;
         }
-        .author-card:hover { box-shadow: 0 12px 36px rgba(0,0,0,0.08); transform: translateY(-4px); }
+        .author-card:hover { box-shadow: var(--shadow-md); transform: translateY(-4px); }
 
         /* === MID CTA === */
         .mid-cta {
@@ -2539,12 +2559,12 @@ function HanbitB2BPage() {
         .promo-hero-card {
           display: flex; align-items: center; gap: 20px; cursor: pointer;
           background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 16px; padding: 20px 28px;
+          border-radius: var(--radius-md); padding: 20px 28px;
           backdrop-filter: blur(12px); transition: all 0.35s ease;
         }
         .promo-hero-card:hover {
           background: rgba(255,255,255,0.1); border-color: var(--color-primary-on-dark);
-          transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+          transform: translateY(-2px); box-shadow: var(--shadow-lg);
         }
         @media (max-width: 767px) {
           .promo-hero-card { flex-direction: column; text-align: center; gap: 12px; }
@@ -2553,12 +2573,12 @@ function HanbitB2BPage() {
         /* Slot 2: 콘텐츠 카드 */
         .promo-content-card {
           background: var(--color-bg-normal); border: 1.5px solid var(--color-line-normal);
-          border-radius: 20px; padding: 36px 32px; cursor: pointer;
+          border-radius: var(--radius-lg); padding: 36px 32px; cursor: pointer;
           transition: all 0.35s ease; position: relative; overflow: hidden;
         }
         .promo-content-card:hover {
           transform: translateY(-6px); border-color: var(--color-primary-normal);
-          box-shadow: 0 20px 60px rgba(3,174,160,0.12);
+          box-shadow: var(--shadow-teal);
         }
         .promo-content-card::before {
           content: ''; position: absolute; top: 0; left: 0; right: 0;
@@ -2573,19 +2593,19 @@ function HanbitB2BPage() {
         }
         .promo-compact-cta:hover .promo-compact-inner {
           border-color: var(--color-primary-normal);
-          box-shadow: 0 8px 32px rgba(3,174,160,0.15);
+          box-shadow: var(--shadow-teal);
           transform: translateY(-2px);
         }
 
         .promo-btn {
           display: inline-flex; align-items: center; gap: 8px;
-          padding: 14px 32px; border-radius: 12px; font-size: 15px; font-weight: 700;
+          padding: 14px 32px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 700;
           border: none; cursor: pointer; transition: all 0.3s ease; font-family: inherit;
         }
 
         .promo-tag {
           display: inline-block; font-size: 11px; font-weight: 800;
-          padding: 4px 12px; border-radius: 100px; letter-spacing: 0.5px;
+          padding: 4px 12px; border-radius: var(--radius-pill); letter-spacing: 0.5px;
         }
 
         /* === LEAD CAPTURE MODAL === */
@@ -2595,10 +2615,10 @@ function HanbitB2BPage() {
           animation: fadeIn 0.25s ease; padding: 20px;
         }
         .lead-modal {
-          background: var(--color-bg-normal); border-radius: 24px;
+          background: var(--color-bg-normal); border-radius: var(--radius-lg);
           width: 100%; max-width: 480px; position: relative;
           animation: slideUp 0.35s ease; overflow: hidden;
-          box-shadow: 0 32px 80px rgba(0,0,0,0.2);
+          box-shadow: var(--shadow-lg);
           /* 뒤 배경 스크롤을 잠그므로, 폼이 화면보다 길면 모달 안에서 스크롤돼야 한다 */
           max-height: calc(100dvh - 40px); overflow-y: auto;
         }
@@ -2627,14 +2647,14 @@ function HanbitB2BPage() {
         .lead-modal-close:hover { background: rgba(255,255,255,0.2); color: #fff; }
         .lead-modal-input {
           width: 100%; padding: 14px 18px; border: 1.5px solid var(--color-line-normal);
-          border-radius: 12px; font-size: 15px; font-family: inherit;
+          border-radius: var(--radius-sm); font-size: 15px; font-family: inherit;
           background: var(--color-bg-normal); outline: none; color: var(--color-label-normal);
           transition: border-color 0.2s;
         }
         .lead-modal-input:focus { border-color: var(--color-primary-normal); }
         .lead-modal-input::placeholder { color: var(--color-label-assistive); }
         .lead-modal-submit {
-          width: 100%; padding: 16px; border: none; border-radius: 12px;
+          width: 100%; padding: 16px; border: none; border-radius: var(--radius-sm);
           background: var(--color-primary-cta); color: #fff;
           font-size: 16px; font-weight: 700; cursor: pointer;
           transition: all 0.3s; font-family: inherit;
@@ -2790,15 +2810,15 @@ function HanbitB2BPage() {
           >
             <div style={{
               maxWidth: 1200, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 32,
-              padding: '40px 44px', borderRadius: 20,
+              padding: '40px 44px', borderRadius: "var(--radius-lg)",
               background: 'var(--color-bg-normal)', border: '1px solid var(--color-line-normal)',
-              boxShadow: '0 4px 24px rgba(0,0,0,0.04)',
+              boxShadow: 'var(--shadow-sm)',
               transition: 'all 0.3s ease', flexWrap: 'wrap'
             }}
               onMouseOver={e => { e.currentTarget.style.borderColor = 'var(--color-primary-normal)'; e.currentTarget.style.boxShadow = '0 8px 40px rgba(3,174,160,0.1)'; }}
-              onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--color-line-normal)'; e.currentTarget.style.boxShadow = '0 4px 24px rgba(0,0,0,0.04)'; }}
+              onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--color-line-normal)'; e.currentTarget.style.boxShadow = 'var(--shadow-sm)'; }}
             >
-              <div style={{ width: 64, height: 64, borderRadius: 18, background: 'var(--color-primary-tint)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, flexShrink: 0 }}>
+              <div style={{ width: 64, height: 64, borderRadius: "var(--radius-lg)", background: 'var(--color-primary-tint)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, flexShrink: 0 }}>
                 {slot.accentEmoji || '📥'}
               </div>
               <div style={{ flex: 1, minWidth: 200 }}>
@@ -2934,7 +2954,7 @@ function HanbitB2BPage() {
                 {slot.cards.map((card, ci) => (
                   <div key={ci} className="promo-content-card" onClick={() => handlePromoClick(slot, card.action, card.trackLabel)}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
-                      <div style={{ width: 56, height: 56, borderRadius: 16, background: 'var(--color-primary-tint)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28 }}>
+                      <div style={{ width: 56, height: 56, borderRadius: "var(--radius-md)", background: 'var(--color-primary-tint)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28 }}>
                         {card.emoji || '📄'}
                       </div>
                       {card.tag && (
@@ -2974,25 +2994,25 @@ function HanbitB2BPage() {
                   {d.visual === "book" && <>
                     <div style={{ display: "flex", gap: 12, alignItems: "flex-end" }}>
                       {["📕","📗","📘","📙"].map((b, j) => (
-                        <div key={j} style={{ width: 56, height: 72 + j * 8, borderRadius: 8, background: `rgba(3,174,160,${0.15 + j*0.1})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, boxShadow: "0 4px 12px rgba(0,0,0,0.06)" }}>{b}</div>
+                        <div key={j} style={{ width: 56, height: 72 + j * 8, borderRadius: "var(--radius-sm)", background: `rgba(3,174,160,${0.15 + j*0.1})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, boxShadow: "var(--shadow-sm)" }}>{b}</div>
                       ))}
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
-                      <div style={{ width: 32, height: 3, borderRadius: 2, background: "var(--color-primary-normal)" }} />
+                      <div style={{ width: 32, height: 3, borderRadius: "var(--radius-xs)", background: "var(--color-primary-normal)" }} />
                       <span style={{ fontSize: 12, fontWeight: 600, color: "var(--color-primary-heavy)" }}>이론 → 실습 → 적용</span>
-                      <div style={{ width: 32, height: 3, borderRadius: 2, background: "var(--color-primary-normal)" }} />
+                      <div style={{ width: 32, height: 3, borderRadius: "var(--radius-xs)", background: "var(--color-primary-normal)" }} />
                     </div>
                     <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-                      <div style={{ padding: "6px 14px", borderRadius: 8, background: "rgba(255,255,255,0.8)", fontSize: 12, fontWeight: 600 }}>📖 도서</div>
-                      <div style={{ padding: "6px 14px", borderRadius: 8, background: "rgba(255,255,255,0.8)", fontSize: 12, fontWeight: 600 }}>🎬 영상</div>
-                      <div style={{ padding: "6px 14px", borderRadius: 8, background: "rgba(255,255,255,0.8)", fontSize: 12, fontWeight: 600 }}>💻 실습</div>
+                      <div style={{ padding: "6px 14px", borderRadius: "var(--radius-sm)", background: "rgba(255,255,255,0.8)", fontSize: 12, fontWeight: 600 }}>📖 도서</div>
+                      <div style={{ padding: "6px 14px", borderRadius: "var(--radius-sm)", background: "rgba(255,255,255,0.8)", fontSize: 12, fontWeight: 600 }}>🎬 영상</div>
+                      <div style={{ padding: "6px 14px", borderRadius: "var(--radius-sm)", background: "rgba(255,255,255,0.8)", fontSize: 12, fontWeight: 600 }}>💻 실습</div>
                     </div>
                   </>}
                   {d.visual === "global" && <>
                     <div style={{ fontSize: 64, marginBottom: 8 }}>🌍</div>
                     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
                       {["O'Reilly", "Packt", "Manning", "Apress"].map((p, j) => (
-                        <div key={j} style={{ padding: "10px 20px", borderRadius: 10, background: "rgba(255,255,255,0.85)", fontSize: 14, fontWeight: 700, color: j < 2 ? "var(--color-primary-heavy)" : "var(--color-label-alternative)", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>{p}</div>
+                        <div key={j} style={{ padding: "10px 20px", borderRadius: "var(--radius-sm)", background: "rgba(255,255,255,0.85)", fontSize: 14, fontWeight: 700, color: j < 2 ? "var(--color-primary-heavy)" : "var(--color-label-alternative)", boxShadow: "var(--shadow-sm)" }}>{p}</div>
                       ))}
                     </div>
                   </>}
@@ -3008,7 +3028,7 @@ function HanbitB2BPage() {
                         </React.Fragment>
                       ))}
                     </div>
-                    <div style={{ marginTop: 12, padding: "8px 16px", borderRadius: 8, background: "rgba(255,255,255,0.8)", fontSize: 12, fontWeight: 600, color: "var(--color-primary-heavy)" }}>전담 매니저 배정 → 엔드투엔드 관리</div>
+                    <div style={{ marginTop: 12, padding: "8px 16px", borderRadius: "var(--radius-sm)", background: "rgba(255,255,255,0.8)", fontSize: 12, fontWeight: 600, color: "var(--color-primary-heavy)" }}>전담 매니저 배정 → 엔드투엔드 관리</div>
                   </>}
                 </div>
               </div>
@@ -3029,7 +3049,7 @@ function HanbitB2BPage() {
       <PageOnly on={'home'}>
       <section className="section-pad" style={{ maxWidth: 1200, margin: "0 auto" }}>
         <Toggle title="기존 기업교육 vs 한빛+" summary="같은 교육비, 다른 결과">
-        <div style={{ borderRadius: 20, overflow: "hidden", border: "1px solid var(--color-line-normal)" }}>
+        <div style={{ borderRadius: "var(--radius-lg)", overflow: "hidden", border: "1px solid var(--color-line-normal)" }}>
           {/* Header */}
           <div className="compare-row" style={{ background: "var(--color-fill-normal)", borderBottom: "none" }}>
             <div className="compare-cell" style={{ fontWeight: 700, fontSize: 13, color: "var(--color-label-alternative)" }}></div>
@@ -3091,7 +3111,7 @@ function HanbitB2BPage() {
               { n: "02", t: "개발 · 코칭", d: "강사 1:1 검토와 중간 점검을 거치며 프로토타입을 완성합니다" },
               { n: "03", t: "발표 · 이관", d: "전원이 결과물을 시연하고, 자동화 프로그램 패키지를 전달받습니다" },
             ].map((s, i) => (
-              <div key={i} style={{ background: "var(--color-bg-alternative)", border: "1px solid var(--color-line-alternative)", borderRadius: 14, padding: "28px 24px" }}>
+              <div key={i} style={{ background: "var(--color-bg-alternative)", border: "1px solid var(--color-line-alternative)", borderRadius: "var(--radius-md)", padding: "28px 24px" }}>
                 <div style={{ fontSize: 12, fontWeight: 800, color: "var(--color-primary-normal)", letterSpacing: 1, marginBottom: 10 }}>CDL {s.n}</div>
                 <div style={{ fontSize: 17, fontWeight: 700, color: "var(--color-label-strong)", marginBottom: 8 }}>{s.t}</div>
                 <p style={{ fontSize: 14, color: "var(--color-label-alternative)", lineHeight: 1.65, margin: 0 }}>{s.d}</p>
@@ -3106,12 +3126,12 @@ function HanbitB2BPage() {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 20 }}>
             {OFFLINE_REFS.map((r, i) => (
-              <div key={i} style={{ background: "#fff", border: "1px solid var(--color-line-alternative)", borderRadius: 14, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+              <div key={i} style={{ background: "#fff", border: "1px solid var(--color-line-alternative)", borderRadius: "var(--radius-md)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
                 <div style={{ position: "relative", aspectRatio: "4 / 3", background: "var(--color-bg-alternative)" }}>
                   <img src={r.photo} alt={r.org + " 교육 현장"} loading="lazy"
                        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                   {r.logo && (
-                    <div style={{ position: "absolute", left: 14, bottom: 14, background: "rgba(255,255,255,0.96)", borderRadius: 8, padding: "7px 12px", display: "flex", alignItems: "center", boxShadow: "0 2px 10px rgba(0,0,0,0.12)" }}>
+                    <div style={{ position: "absolute", left: 14, bottom: 14, background: "rgba(255,255,255,0.96)", borderRadius: "var(--radius-sm)", padding: "7px 12px", display: "flex", alignItems: "center", boxShadow: "var(--shadow-sm)" }}>
                       <img src={r.logo} alt={r.org + " 로고"} loading="lazy"
                            style={{ height: 20, width: "auto", maxWidth: 120, objectFit: "contain", display: "block" }} />
                     </div>
@@ -3151,7 +3171,7 @@ function HanbitB2BPage() {
           </div>
 
           {/* 진단 요약 + CTA */}
-          <div style={{ background: "var(--ink-grad)", borderRadius: 18, padding: "36px 32px", marginBottom: 44, textAlign: "center" }}>
+          <div style={{ background: "var(--ink-grad)", borderRadius: "var(--radius-lg)", padding: "36px 32px", marginBottom: 44, textAlign: "center" }}>
             <div style={{ display: "flex", justifyContent: "center", gap: 40, flexWrap: "wrap", marginBottom: 28 }}>
               {[["3분", "소요 시간"], ["20개", "문항"], ["4개", "진단 영역"], ["4단계", "레벨 판정"]].map(([v, k], i) => (
                 <div key={i}>
@@ -3163,7 +3183,7 @@ function HanbitB2BPage() {
             <a href={DIAGNOSIS_URL} target="_blank" rel="noopener noreferrer"
                data-track="diagnosis_start"
                onClick={() => { if (typeof gtag === 'function') gtag('event', 'diagnosis_start', { location: 'section' }); }}
-               style={{ display: "inline-block", background: "#fff", color: "var(--color-primary-heavy)", fontWeight: 700, fontSize: 16, padding: "16px 40px", borderRadius: 10, textDecoration: "none" }}>
+               style={{ display: "inline-block", background: "#fff", color: "var(--color-primary-heavy)", fontWeight: 700, fontSize: 16, padding: "16px 40px", borderRadius: "var(--radius-sm)", textDecoration: "none" }}>
               무료 AI 성숙도 진단 시작하기 →
             </a>
             <p style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", marginTop: 14, marginBottom: 0 }}>
@@ -3181,7 +3201,7 @@ function HanbitB2BPage() {
               <a key={m.lv} href={m.url} target="_blank" rel="noopener noreferrer"
                  data-track="level_proposal_click"
                  onClick={() => { if (typeof gtag === 'function') gtag('event', 'level_proposal_click', { level: 'L' + m.lv }); }}
-                 style={{ display: "block", background: "#fff", border: "1px solid var(--color-line-alternative)", borderRadius: 14, padding: "26px 22px", textDecoration: "none", transition: "border-color .15s" }}
+                 style={{ display: "block", background: "#fff", border: "1px solid var(--color-line-alternative)", borderRadius: "var(--radius-md)", padding: "26px 22px", textDecoration: "none", transition: "border-color .15s" }}
                  onMouseEnter={e => e.currentTarget.style.borderColor = "var(--color-primary-normal)"}
                  onMouseLeave={e => e.currentTarget.style.borderColor = "var(--color-line-alternative)"}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
@@ -3215,7 +3235,7 @@ function HanbitB2BPage() {
           </div>
 
           {/* 3단계 로드맵 */}
-          <div className="rm-stages" style={{ marginBottom: 56, borderRadius: 16, overflow: 'hidden', border: '1px solid var(--color-line-normal)', position: 'relative' }}>
+          <div className="rm-stages" style={{ marginBottom: 56, borderRadius: "var(--radius-md)", overflow: 'hidden', border: '1px solid var(--color-line-normal)', position: 'relative' }}>
             {[
               {
                 level: '이해', sub: 'AI 활용', badge: 'STEP 01', emoji: '🌱',
@@ -3240,7 +3260,7 @@ function HanbitB2BPage() {
                 {i < 2 && (
                   <div style={{ position: 'absolute', right: -16, top: '50%', transform: 'translateY(-50%)', width: 32, height: 32, background: 'var(--color-bg-normal)', border: '1px solid var(--color-line-normal)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, zIndex: 1 }}>→</div>
                 )}
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 6, background: stage.color + '18', marginBottom: 16 }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: "var(--radius-xs)", background: stage.color + '18', marginBottom: 16 }}>
                   <span style={{ fontSize: 11, fontWeight: 700, color: stage.color, letterSpacing: 1 }}>{stage.badge}</span>
                 </div>
                 <div style={{ fontSize: 32, marginBottom: 8 }}>{stage.emoji}</div>
@@ -3263,7 +3283,7 @@ function HanbitB2BPage() {
           </div>
 
           {/* 난이도별 tier — Netlify 레이아웃 (사이드바 + 카드 그리드) */}
-          <div style={{ borderRadius: 16, overflow: 'hidden', border: '1px solid var(--color-line-normal)' }}>
+          <div style={{ borderRadius: "var(--radius-md)", overflow: 'hidden', border: '1px solid var(--color-line-normal)' }}>
           {[
             {
               lvl: '고급', lvd: '창조\n실전 CDL', cnt: 1, color: '#7c3aed',
@@ -3325,46 +3345,46 @@ function HanbitB2BPage() {
               <summary className="rm-rail" style={{ background: tier.color }}>
                 <div style={{ fontSize: 22, fontWeight: 900, color: '#fff', letterSpacing: -0.5, marginBottom: 6 }}>{tier.lvl}</div>
                 <div className="rm-rail-sub" style={{ fontSize: 11, color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, marginBottom: 16, whiteSpace: 'pre-line' }}>{tier.lvd}</div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: '#fff', background: 'rgba(255,255,255,0.22)', padding: '3px 14px', borderRadius: 20 }}>{tier.cnt}개</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: '#fff', background: 'rgba(255,255,255,0.22)', padding: '3px 14px', borderRadius: "var(--radius-lg)" }}>{tier.cnt}개</div>
                 <span className="rm-caret" aria-hidden="true">▾</span>
               </summary>
               {/* 우측 콘텐츠 */}
               <div className="rm-body" style={{ background: 'var(--color-bg-normal)' }}>
                 {tier.isCDL ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 24, padding: '20px 24px', background: tier.color + '0d', borderRadius: 10, border: '1px solid ' + tier.color + '30' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 24, padding: '20px 24px', background: tier.color + '0d', borderRadius: "var(--radius-sm)", border: '1px solid ' + tier.color + '30' }}>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontSize: 16, fontWeight: 800, color: tier.color, marginBottom: 8 }}>{tier.cdlTitle}</div>
                       <p style={{ fontSize: 13, color: 'var(--color-label-alternative)', lineHeight: 1.7, margin: 0 }}>{tier.cdlDesc}</p>
                     </div>
-                    <a href={tier.cdlLink} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, background: tier.color, color: '#fff', padding: '10px 20px', borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>문의하기 →</a>
+                    <a href={tier.cdlLink} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, background: tier.color, color: '#fff', padding: '10px 20px', borderRadius: "var(--radius-sm)", fontSize: 13, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>문의하기 →</a>
                   </div>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
                     {tier.groups.map((grp, gi) => (
                       <div key={gi}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14 }}>
-                          <span style={{ display: 'inline-block', width: 3, height: 16, background: tier.color, borderRadius: 2, flexShrink: 0 }} />
+                          <span style={{ display: 'inline-block', width: 3, height: 16, background: tier.color, borderRadius: "var(--radius-xs)", flexShrink: 0 }} />
                           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--color-label-strong)' }}>{grp.title}</span>
                           <span style={{ fontSize: 13, color: 'var(--color-label-assistive)' }}>{grp.cards.length}</span>
                         </div>
                         <div className="rm-cards">
                           {grp.cards.map((card, ci) => (
-                            <div key={ci} style={{ borderRadius: 10, border: '1px solid var(--color-line-normal)', background: 'var(--color-bg-normal)', padding: '16px', display: 'flex', flexDirection: 'column' }}>
+                            <div key={ci} style={{ borderRadius: "var(--radius-sm)", border: '1px solid var(--color-line-normal)', background: 'var(--color-bg-normal)', padding: '16px', display: 'flex', flexDirection: 'column' }}>
                               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-label-normal)', lineHeight: 1.5, marginBottom: 8, flex: 1 }}>{card.title}</div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
                                 <span style={{ fontSize: 12, color: 'var(--color-label-neutral)' }}>{card.instructor}</span>
-                                <span style={{ fontSize: 11, fontWeight: 600, color: card.cc, background: card.cc + '1a', padding: '1px 7px', borderRadius: 4 }}>{card.cred}</span>
+                                <span style={{ fontSize: 11, fontWeight: 600, color: card.cc, background: card.cc + '1a', padding: '1px 7px', borderRadius: "var(--radius-xs)" }}>{card.cred}</span>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                                  {card.pills.map((p, pi) => <span key={pi} style={{ fontSize: 11, padding: '2px 7px', borderRadius: 5, background: 'var(--color-fill-normal)', color: 'var(--color-label-alternative)', fontWeight: 500, whiteSpace: 'nowrap' }}>{p}</span>)}
+                                  {card.pills.map((p, pi) => <span key={pi} style={{ fontSize: 11, padding: '2px 7px', borderRadius: "var(--radius-xs)", background: 'var(--color-fill-normal)', color: 'var(--color-label-alternative)', fontWeight: 600, whiteSpace: 'nowrap' }}>{p}</span>)}
                                 </div>
                                 {card.price && <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-label-strong)', whiteSpace: 'nowrap', marginLeft: 8 }}>{card.price}</span>}
                               </div>
                               {card.link ? (
-                                <a href={card.link} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', padding: '8px 16px', background: 'var(--color-label-normal)', color: '#fff', borderRadius: 7, fontSize: 12, fontWeight: 600, textDecoration: 'none', alignSelf: 'flex-start' }}>미리보기 →</a>
+                                <a href={card.link} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', padding: '8px 16px', background: 'var(--color-label-normal)', color: '#fff', borderRadius: "var(--radius-xs)", fontSize: 12, fontWeight: 600, textDecoration: 'none', alignSelf: 'flex-start' }}>미리보기 →</a>
                               ) : (
-                                <span style={{ display: 'inline-block', padding: '8px 16px', background: 'var(--color-fill-normal)', color: 'var(--color-label-assistive)', borderRadius: 7, fontSize: 12, fontWeight: 600 }}>{card.soonLabel || '오픈 예정'}</span>
+                                <span style={{ display: 'inline-block', padding: '8px 16px', background: 'var(--color-fill-normal)', color: 'var(--color-label-assistive)', borderRadius: "var(--radius-xs)", fontSize: 12, fontWeight: 600 }}>{card.soonLabel || '오픈 예정'}</span>
                               )}
                             </div>
                           ))}
@@ -3379,7 +3399,7 @@ function HanbitB2BPage() {
           </div>
 
           {/* 하단 안내 + CTA */}
-          <div style={{ textAlign: 'center', marginTop: 48, padding: '32px', borderRadius: 16, background: 'var(--color-fill-alternative)', border: '1px solid var(--color-line-alternative)' }}>
+          <div style={{ textAlign: 'center', marginTop: 48, padding: '32px', borderRadius: "var(--radius-md)", background: 'var(--color-fill-alternative)', border: '1px solid var(--color-line-alternative)' }}>
             <p style={{ fontSize: 15, color: 'var(--color-label-neutral)', marginBottom: 16 }}>
               보유 과정 외 기업 니즈에 맞는 <strong>맞춤형 과정 개발</strong>도 가능합니다
             </p>
@@ -3404,14 +3424,14 @@ function HanbitB2BPage() {
               <div key={i} className="course-card-featured">
                 {fc.hot && <span className="course-hot">🔥 인기</span>}
                 <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "3px 10px", borderRadius: 100 }}>{fc.level}</span>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: "var(--color-label-alternative)", background: "var(--color-fill-normal)", padding: "3px 10px", borderRadius: 100 }}>{fc.duration}</span>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "3px 10px", borderRadius: "var(--radius-pill)" }}>{fc.level}</span>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: "var(--color-label-alternative)", background: "var(--color-fill-normal)", padding: "3px 10px", borderRadius: "var(--radius-pill)" }}>{fc.duration}</span>
                 </div>
                 <h3 style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.4, marginBottom: 10, color: "var(--color-label-normal)" }}>{fc.title}</h3>
                 <p style={{ fontSize: 13, lineHeight: 1.6, color: "var(--color-label-alternative)", marginBottom: 16, minHeight: 42 }}>{fc.desc}</p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {fc.tags.map((t, j) => (
-                    <span key={j} style={{ fontSize: 11, color: "var(--color-label-alternative)", background: "var(--color-fill-normal)", padding: "3px 10px", borderRadius: 6 }}>#{t}</span>
+                    <span key={j} style={{ fontSize: 11, color: "var(--color-label-alternative)", background: "var(--color-fill-normal)", padding: "3px 10px", borderRadius: "var(--radius-xs)" }}>#{t}</span>
                   ))}
                 </div>
                 <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--color-line-alternative)", fontSize: 12, color: "var(--color-label-alternative)" }}>
@@ -3435,11 +3455,11 @@ function HanbitB2BPage() {
             {BROCHURES.map((b) => (
               <div key={b.no} onClick={() => openBrochure(b)}
                    className="bro-card" data-track="brochure_click"
-                   style={{ background: "#fff", border: "1px solid var(--color-line-alternative)", borderRadius: 14, padding: "24px 22px", cursor: "pointer", display: "flex", flexDirection: "column", transition: "border-color .15s, transform .15s" }}
+                   style={{ background: "#fff", border: "1px solid var(--color-line-alternative)", borderRadius: "var(--radius-md)", padding: "24px 22px", cursor: "pointer", display: "flex", flexDirection: "column", transition: "border-color .15s, transform .15s" }}
                    onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--color-primary-normal)"; e.currentTarget.style.transform = "translateY(-2px)"; }}
                    onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--color-line-alternative)"; e.currentTarget.style.transform = "none"; }}>
                 <div className="bro-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "4px 10px", borderRadius: 6 }}>{b.cat}</span>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "4px 10px", borderRadius: "var(--radius-xs)" }}>{b.cat}</span>
                   <span style={{ fontSize: 12, color: "var(--color-label-assistive)", fontWeight: 700 }}>{b.no}</span>
                 </div>
                 <div className="bro-title" style={{ fontSize: 15.5, fontWeight: 700, color: "var(--color-label-strong)", lineHeight: 1.5, marginBottom: 10, flex: 1 }}>{b.name}</div>
@@ -3472,12 +3492,12 @@ function HanbitB2BPage() {
             {[...authorInstructors, ...authorInstructors].map((ai, i) => (
               <a key={i} className="author-card" href={ai.bookUrl} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'inherit', cursor: 'pointer' }}>
                 <div style={{ position: 'relative', marginBottom: 16 }}>
-                  <img src={ai.coverImg} alt={ai.bookTitle} style={{ width: '100%', height: 220, objectFit: 'contain', borderRadius: 8, background: '#f8f9fa' }} />
-                  {ai.badge && <span style={{ position: 'absolute', top: 8, left: 8, background: ai.badge.includes('1') ? '#e89a3c' : ai.badge === '스테디' ? 'var(--color-primary-normal)' : '#374151', color: '#fff', fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 4 }}>{ai.badge}</span>}
+                  <img src={ai.coverImg} alt={ai.bookTitle} style={{ width: '100%', height: 220, objectFit: 'contain', borderRadius: "var(--radius-sm)", background: '#f8f9fa' }} />
+                  {ai.badge && <span style={{ position: 'absolute', top: 8, left: 8, background: ai.badge.includes('1') ? '#e89a3c' : ai.badge === '스테디' ? 'var(--color-primary-normal)' : '#374151', color: '#fff', fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: "var(--radius-xs)" }}>{ai.badge}</span>}
                 </div>
                 <p style={{ fontSize: 13, color: "var(--color-label-alternative)", lineHeight: 1.5, marginBottom: 8, minHeight: 40, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{ai.bookTitle}</p>
                 <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>{ai.name}</h3>
-                <span style={{ fontSize: 12, fontWeight: 600, color: "var(--color-label-neutral)", background: "var(--color-fill-normal)", padding: "4px 12px", borderRadius: 100 }}>{ai.specialty}</span>
+                <span style={{ fontSize: 12, fontWeight: 600, color: "var(--color-label-neutral)", background: "var(--color-fill-normal)", padding: "4px 12px", borderRadius: "var(--radius-pill)" }}>{ai.specialty}</span>
               </a>
             ))}
             </div>
@@ -3502,7 +3522,7 @@ function HanbitB2BPage() {
             {/* 익명인 이유를 밝히지 않으면 정밀한 수치가 오히려 지어낸 것처럼 읽힌다 */}
             <p style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 18,
                         fontSize: 13, color: "var(--color-label-neutral)",
-                        background: "var(--color-fill-normal)", padding: "7px 14px", borderRadius: 100 }}>
+                        background: "var(--color-fill-normal)", padding: "7px 14px", borderRadius: "var(--radius-pill)" }}>
               <span aria-hidden="true">🔒</span>
               아래 사례는 <strong style={{ fontWeight: 700 }}>고객사 요청으로 기업명을 익명 처리</strong>했습니다. 수치는 교육 종료 후 실측값입니다.
             </p>
@@ -3514,7 +3534,7 @@ function HanbitB2BPage() {
             {[...caseStudies, ...caseStudies, ...caseStudies, ...caseStudies].map((cs, i) => (
               <div key={i} className="testimonial-card">
                 <div style={{ fontSize: 32, color: "var(--color-primary-normal)", marginBottom: 16, lineHeight: 1, opacity: 0.35 }}>"</div>
-                <p style={{ fontSize: 16, color: "var(--color-label-neutral)", lineHeight: 1.7, marginBottom: 24, fontWeight: 500 }}>
+                <p style={{ fontSize: 16, color: "var(--color-label-neutral)", lineHeight: 1.7, marginBottom: 24, fontWeight: 600 }}>
                   {cs.quote}
                 </p>
                 <div style={{ borderTop: "1px solid var(--color-line-alternative)", paddingTop: 16, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -3524,7 +3544,7 @@ function HanbitB2BPage() {
                   </div>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
                     {cs.results.slice(0, 2).map((r, j) => (
-                      <span key={j} style={{ fontSize: 11, fontWeight: 700, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "4px 10px", borderRadius: 6 }}>{r}</span>
+                      <span key={j} style={{ fontSize: 11, fontWeight: 700, color: "var(--color-primary-heavy)", background: "var(--color-primary-tint)", padding: "4px 10px", borderRadius: "var(--radius-xs)" }}>{r}</span>
                     ))}
                   </div>
                 </div>
@@ -3536,16 +3556,16 @@ function HanbitB2BPage() {
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div className="grid-3">
             {caseStudies.map((cs, i) => (
-              <div key={i} style={{ background: "var(--color-bg-normal)", border: "1px solid var(--color-line-normal)", borderRadius: 20, padding: 32, boxShadow: "var(--shadow-card)" }}>
+              <div key={i} style={{ background: "var(--color-bg-normal)", border: "1px solid var(--color-line-normal)", borderRadius: "var(--radius-lg)", padding: 32, boxShadow: "var(--shadow-card)" }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "var(--color-primary-heavy)", marginBottom: 12 }}>{cs.company}</div>
                 <p style={{ fontSize: 14, color: "var(--color-label-neutral)", lineHeight: 1.6, marginBottom: 16 }}>{cs.challenge}</p>
-                <div style={{ background: "var(--color-primary-tint)", borderRadius: 10, padding: "10px 14px", marginBottom: 16 }}>
+                <div style={{ background: "var(--color-primary-tint)", borderRadius: "var(--radius-sm)", padding: "10px 14px", marginBottom: 16 }}>
                   <span style={{ fontSize: 11, color: "var(--color-primary-heavy)", fontWeight: 600 }}>적용 과정</span>
-                  <p style={{ fontSize: 13, color: "var(--color-label-strong)", marginTop: 4, fontWeight: 500 }}>{cs.course}</p>
+                  <p style={{ fontSize: 13, color: "var(--color-label-strong)", marginTop: 4, fontWeight: 600 }}>{cs.course}</p>
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {cs.results.map((r, j) => (
-                    <span key={j} style={{ fontSize: 12, fontWeight: 700, color: "var(--color-label-neutral)", background: "var(--color-fill-normal)", padding: "5px 12px", borderRadius: 6 }}>{r}</span>
+                    <span key={j} style={{ fontSize: 12, fontWeight: 700, color: "var(--color-label-neutral)", background: "var(--color-fill-normal)", padding: "5px 12px", borderRadius: "var(--radius-xs)" }}>{r}</span>
                   ))}
                 </div>
               </div>
@@ -3602,7 +3622,7 @@ function HanbitB2BPage() {
               교육 대상이나 시기가 아직 정해지지 않아도 괜찮습니다.
             </p>
           </div>
-          <div style={{ background: "var(--color-bg-normal)", border: "1px solid var(--color-line-normal)", borderRadius: 24, padding: 40, boxShadow: "0 16px 48px rgba(3,7,18,0.08)" }}>
+          <div style={{ background: "var(--color-bg-normal)", border: "1px solid var(--color-line-normal)", borderRadius: "var(--radius-lg)", padding: 40, boxShadow: "var(--shadow-lg)" }}>
             {formState === "success" ? (
               <div style={{ textAlign: "center", padding: "48px 20px" }}>
                 <div style={{ fontSize: 56, marginBottom: 20 }}>✅</div>
@@ -3615,7 +3635,7 @@ function HanbitB2BPage() {
                   <span style={{ fontSize: 13, color: "var(--color-label-alternative)" }}>기업교육 총괄 송경석 부장 · 02-2128-8745</span>
                   <span style={{ fontSize: 13, color: "var(--color-label-alternative)" }}>영업 담당 장경환 책임 · 02-2128-8747</span>
                 </div>
-                <button onClick={() => { setFormState("idle"); setFormData({ company: "", name: "", email: "", phone: "", interest: "AI/데이터", headcount: "", timing: "", message: "" }); }} style={{ marginTop: 28, background: "var(--color-primary-normal)", border: "none", borderRadius: 10, padding: "12px 32px", fontSize: 15, fontWeight: 700, color: "#fff", cursor: "pointer" }}>
+                <button onClick={() => { setFormState("idle"); setFormData({ company: "", name: "", email: "", phone: "", interest: "AI/데이터", headcount: "", timing: "", message: "" }); }} style={{ marginTop: 28, background: "var(--color-primary-normal)", border: "none", borderRadius: "var(--radius-sm)", padding: "12px 32px", fontSize: 15, fontWeight: 700, color: "#fff", cursor: "pointer" }}>
                   확인
                 </button>
               </div>
@@ -3708,7 +3728,7 @@ function HanbitB2BPage() {
                   purpose="기업교육 상담 및 제안 안내" />
                 <button
                   className="cta-primary"
-                  style={{ width: "100%", padding: "18px", fontSize: 17, borderRadius: 14, opacity: formState === "submitting" ? 0.7 : 1 }}
+                  style={{ width: "100%", padding: "18px", fontSize: 17, borderRadius: "var(--radius-md)", opacity: formState === "submitting" ? 0.7 : 1 }}
                   disabled={formState === "submitting" || !contactAgreed || !formData.company || !formData.name || (!formData.email && !formData.phone)}
                   onClick={handleContactSubmit}
                 >
@@ -3740,13 +3760,13 @@ function HanbitB2BPage() {
             <div className="promo-compact-inner" style={{
               maxWidth: 800, margin: '0 auto',
               display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16,
-              padding: '28px 36px', borderRadius: 16,
+              padding: '28px 36px', borderRadius: "var(--radius-md)",
               background: 'var(--color-bg-normal)', border: '1.5px solid var(--color-line-normal)',
               boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
               transition: 'all 0.3s ease'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, flex: 1, minWidth: 200 }}>
-                <div style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--color-primary-tint)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>📬</div>
+                <div style={{ width: 44, height: 44, borderRadius: "var(--radius-sm)", background: 'var(--color-primary-tint)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>📬</div>
                 <div>
                   <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-label-normal)' }}>{slot.title}</div>
                   {slot.subtitle && <div style={{ fontSize: 13, color: 'var(--color-label-alternative)', marginTop: 4 }}>{slot.subtitle}</div>}
@@ -3787,7 +3807,7 @@ function HanbitB2BPage() {
           <p style={{ color: "var(--ink-dim)", fontSize: 16, marginBottom: 36 }}>
             비즈니스 결과와 귀사의 성장을 가장 중요한 가치로 믿습니다
           </p>
-          <button className="cta-primary" data-track="bottom_consult_click" onClick={() => scrollTo("문의하기")} style={{ boxShadow: "0 8px 30px rgba(3,174,160,0.35)" }}>
+          <button className="cta-primary" data-track="bottom_consult_click" onClick={() => scrollTo("문의하기")} style={{ boxShadow: "var(--shadow-teal)" }}>
             기업교육 문의하기 →
           </button>
         </div>
