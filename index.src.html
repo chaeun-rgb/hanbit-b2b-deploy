@@ -1096,23 +1096,23 @@ function HeroVisualConsult() {
 
 /* === 하위 페이지 전용 비주얼 === */
 function HeroVisualOffline() {
+  /* 기울인 폴라로이드는 편집물 톤과 안 맞고 캡션도 잘린다.
+     반듯한 모자이크 + 사진 안쪽 캡션으로 바꾼다. 틸 틴트를 얹어 팔레트에 붙인다. */
   const shots = [
-    { src: 'refs/itcen-photo.jpg',      cap: '아이티센 · 사내 집합 교육',   st: { top: 30,  right: 0,   width: 300, rotate: '2deg' } },
-    { src: 'refs/koryo-photo.jpg',      cap: '고려아카데미 · 실습 워크숍', st: { top: 168, left: -24,  width: 268, rotate: '-3deg' } },
-    { src: 'refs/kepcosolar-photo.jpg', cap: '한전솔라 · 현장 교육',       st: { bottom: 14, right: 26, width: 246, rotate: '1.5deg' } },
+    { src: 'refs/itcen-photo.jpg',      cap: '아이티센 · 사내 집합 교육', span: 2, h: 208 },
+    { src: 'refs/koryo-photo.jpg',      cap: '고려아카데미 · 실습 워크숍', span: 1, h: 148 },
+    { src: 'refs/kepcosolar-photo.jpg', cap: '한전솔라 · 현장 교육',      span: 1, h: 148 },
   ];
   return (
-    <React.Fragment>
-      {shots.map((p, i) => {
-        const { rotate, ...pos } = p.st;
-        return (
-          <figure key={i} className="shot-card" style={{ ...pos, transform: 'rotate(' + rotate + ')', zIndex: i + 1 }}>
-            <img src={p.src} alt={p.cap} loading="lazy" />
-            <figcaption>{p.cap}</figcaption>
-          </figure>
-        );
-      })}
-    </React.Fragment>
+    <div className="shot-grid">
+      {shots.map((p, i) => (
+        <figure key={i} className="shot" style={{ gridColumn: 'span ' + p.span, height: p.h }}>
+          <img src={p.src} alt={p.cap} loading="lazy" />
+          <figcaption>{p.cap}</figcaption>
+        </figure>
+      ))}
+      <p className="shot-note">고객사 동의 아래 촬영 · 초상권 보호를 위해 흐림 처리</p>
+    </div>
   );
 }
 
@@ -1747,7 +1747,7 @@ function HanbitB2BPage() {
             margin: 0 auto calc(-448px * 0.58); left: 50%; margin-left: -215px;
             pointer-events: none;
           }
-          .page-head-visual .shot-card:hover,
+          .page-head-visual .shot:hover,
           .page-head-visual .case-tile:hover { transform: none; }
         }
         .page-head-eyebrow {
@@ -1789,20 +1789,37 @@ function HanbitB2BPage() {
           .page-chip { font-size: 11.5px; padding: 5px 11px; }
         }
 
-        /* 오프라인 — 현장 사진 콜라주 */
-        .shot-card {
-          position: absolute; margin: 0; border-radius: var(--radius-md); overflow: hidden;
-          background: #fff; padding: 8px 8px 0;
-          border: 1px solid rgba(13,148,136,0.14);
+        /* 오프라인 — 현장 사진 모자이크 */
+        .shot-grid {
+          position: absolute; inset: 0;
+          display: grid; grid-template-columns: 1fr 1fr;
+          gap: 12px; align-content: start;
+        }
+        .shot {
+          position: relative; margin: 0; overflow: hidden;
+          border-radius: var(--radius-md);
+          border: 1px solid rgba(92,102,118,0.14);
           box-shadow: var(--shadow-md);
-          transition: transform .35s ease;
         }
-        .shot-card img { display: block; width: 100%; height: 132px; object-fit: cover; border-radius: var(--radius-sm); }
-        .shot-card figcaption {
-          font-size: 11px; font-weight: 600; color: var(--color-label-alternative);
-          padding: 8px 4px 9px; white-space: nowrap;
+        .shot img {
+          display: block; width: 100%; height: 100%; object-fit: cover;
+          /* 흐림이 '초점 나간 사진'이 아니라 의도된 처리로 읽히게 톤을 통일한다 */
+          filter: saturate(0.82) contrast(1.03);
         }
-        .shot-card:hover { transform: translateY(-5px) rotate(0deg) !important; z-index: 9 !important; }
+        .shot::after {
+          content: ''; position: absolute; inset: 0; pointer-events: none;
+          background: linear-gradient(180deg, rgba(13,148,136,0.10) 0%, rgba(13,148,136,0.04) 42%, rgba(6,19,26,0.62) 100%);
+        }
+        .shot figcaption {
+          position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+          padding: 10px 12px; font-size: 11.5px; font-weight: 600;
+          color: #ffffff; letter-spacing: -0.2px;
+          text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+        }
+        .shot-note {
+          grid-column: span 2; margin: 2px 0 0;
+          font-size: 11.5px; color: var(--color-label-assistive); letter-spacing: -0.2px;
+        }
 
         /* 고객 사례 — 로고 타일 */
         .case-grid {
@@ -1897,7 +1914,7 @@ function HanbitB2BPage() {
           .hero-ctas { order: 1; }
           .hero-visual { order: 2; height: 214px; overflow: hidden; margin: 22px 0 0; }
           .hero-visual-in { right: auto; left: 0; transform: scale(0.44); transform-origin: top left; }
-          .hero-visual .shot-card:hover, .hero-visual .case-tile:hover { transform: none; }
+          .hero-visual .shot:hover, .hero-visual .case-tile:hover { transform: none; }
         }
         @media (max-width: 680px) {
           /* 상단 고정 헤더(61px) 아래로 */
