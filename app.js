@@ -4614,6 +4614,10 @@ function HanbitB2BPage() {
     id: "\uC11C\uBE44\uC2A4",
     className: "section-pad",
     style: {
+      background: "var(--color-bg-alternative)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
       maxWidth: 1200,
       margin: "0 auto"
     }
@@ -4668,7 +4672,7 @@ function HanbitB2BPage() {
     key: p
   }, p))), /*#__PURE__*/React.createElement("span", {
     className: "track-go"
-  }, "\uC790\uC138\uD788 \uBCF4\uAE30 \u2192")))))), /*#__PURE__*/React.createElement(PageOnly, {
+  }, "\uC790\uC138\uD788 \uBCF4\uAE30 \u2192"))))))), /*#__PURE__*/React.createElement(PageOnly, {
     on: 'home'
   }, (() => {
     const slot = getSlot('content-cards');
@@ -4676,7 +4680,7 @@ function HanbitB2BPage() {
     return /*#__PURE__*/React.createElement("section", {
       style: {
         padding: '64px 20px',
-        background: 'var(--color-bg-alternative)'
+        background: 'var(--color-bg-normal)'
       }
     }, /*#__PURE__*/React.createElement("div", {
       style: {
@@ -4972,6 +4976,10 @@ function HanbitB2BPage() {
   }, /*#__PURE__*/React.createElement("section", {
     className: "section-pad",
     style: {
+      background: "var(--color-bg-alternative)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
       maxWidth: 1200,
       margin: "0 auto"
     }
@@ -5047,7 +5055,7 @@ function HanbitB2BPage() {
     style: {
       marginRight: 8
     }
-  }, "\u2713"), c.hanbit))))))), /*#__PURE__*/React.createElement(PageOnly, {
+  }, "\u2713"), c.hanbit)))))))), /*#__PURE__*/React.createElement(PageOnly, {
     on: 'home'
   }, /*#__PURE__*/React.createElement("section", {
     className: "mid-cta"

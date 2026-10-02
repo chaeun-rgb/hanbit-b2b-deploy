@@ -197,7 +197,9 @@
 
     /* Background */
     --color-bg-normal: #ffffff;
-    --color-bg-alternative: #f3f9f8;  /* 중성 회색을 브랜드 틸 쪽으로 살짝 기울임 */
+    /* #f3f9f8은 흰색과 거의 구분되지 않아 섹션이 바뀌어도 티가 안 났다. 한 단 올린다 */
+    --color-bg-alternative: #edf6f3;
+    --color-bg-tertiary: #e3efeb;
 
     /* Line / Fill */
     --color-line-normal: rgba(92, 102, 118, 0.22);
@@ -2933,7 +2935,8 @@ function HanbitB2BPage() {
       </PageOnly>
       {/* === PAIN POINTS === */}
       <PageOnly on={'home'}>
-      <section id="서비스" className="section-pad" style={{ maxWidth: 1200, margin: "0 auto" }}>
+      <section id="서비스" className="section-pad" style={{ background: "var(--color-bg-alternative)" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
         <SecHead eyebrow="Choose your track"
                  title="어떤 방식이 우리 조직에 맞을까요"
                  sub="세 갈래 중 가까운 것부터 살펴보세요. 섞어서 설계할 수도 있습니다." />
@@ -2966,6 +2969,7 @@ function HanbitB2BPage() {
             </a>
           ))}
         </div>
+        </div>
       </section>
       </PageOnly>
       {/* === PROMO SLOT 2: CONTENT CARDS === */}
@@ -2974,7 +2978,7 @@ function HanbitB2BPage() {
         const slot = getSlot('content-cards');
         if (!slot || !slot.cards) return null;
         return (
-          <section style={{ padding: '64px 20px', background: 'var(--color-bg-alternative)' }}>
+          <section style={{ padding: '64px 20px', background: 'var(--color-bg-normal)' }}>
             <div style={{ maxWidth: 1200, margin: '0 auto' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 36 }}>
                 <div>
@@ -3079,7 +3083,8 @@ function HanbitB2BPage() {
       </PageOnly>
       {/* === COMPARISON TABLE === */}
       <PageOnly on={'home'}>
-      <section className="section-pad" style={{ maxWidth: 1200, margin: "0 auto" }}>
+      <section className="section-pad" style={{ background: "var(--color-bg-alternative)" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
         <Toggle title="기존 기업교육 vs 한빛+" summary="같은 교육비, 다른 결과">
         <div style={{ borderRadius: "var(--radius-lg)", overflow: "hidden", border: "1px solid var(--color-line-normal)" }}>
           {/* Header */}
@@ -3101,6 +3106,7 @@ function HanbitB2BPage() {
           ))}
         </div>
         </Toggle>
+        </div>
       </section>
       </PageOnly>
 
