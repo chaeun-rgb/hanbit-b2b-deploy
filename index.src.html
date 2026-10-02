@@ -159,8 +159,13 @@
     --color-primary-normal: #0d9488;
     --color-primary-strong: #0f766e;
     --color-primary-heavy: #115e59;
-    /* 채움 버튼 전용 — #0d9488 위 흰 글자는 3.7:1로 AA(4.5) 미달이라 한 단 짙게 쓴다 */
-    --color-primary-cta: #0f766e;
+    /* 채움 버튼은 잉크 블랙.
+       틸 위 흰 글자는 3.7:1로 AA 미달이라 #0f766e까지 어둡게 내려야 했는데,
+       그러면 브랜드 색이 탁해진다. 버튼을 검정으로 넘기면 대비가 해결되고
+       틸을 원래 밝기 그대로 테두리·칩·강조에만 쓸 수 있어 더 눈에 띈다.
+       (Cal.com · Mintlify · WIRED 모두 같은 선택) */
+    --color-primary-cta: #06131a;        /* 흰 글자와 18.6:1 */
+    --color-primary-cta-hover: #16262f;
 
     /* === 모서리 반경 — 다섯 단계 (DESIGN_GUIDE.md §6) ===
        흩어져 있던 2·4·5·7·8·11·12·16·18·22·24를 여기로 흡수한다 */
@@ -1746,7 +1751,7 @@ function HanbitB2BPage() {
           font-size: 14px; font-weight: 700; padding: 10px 20px; border-radius: var(--radius-sm);
           transition: background .15s; white-space: nowrap;
         }
-        .gnb-cta:hover { background: var(--color-primary-heavy); }
+        .gnb-cta:hover { background: var(--color-primary-cta-hover); }
         @media (max-width: 860px) { .gnb-links { display: none; } }
 
         /* 고정 네비에 제목이 가리지 않도록 */
@@ -2251,7 +2256,9 @@ function HanbitB2BPage() {
         @keyframes floatB { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
         /* gradient keyword */
         .grad-text {
-          background: linear-gradient(96deg, #0b6b63 0%, #0d9488 55%, #14b8a6 100%);
+          /* 끝색이 #14b8a6이면 흰 배경에서 2.49:1 — 큰 글씨 기준(3:1)도 미달이라
+             제목 끝부분이 흐려 보인다. 가장 밝은 쪽을 #0d9488(3.74:1)로 묶는다 */
+          background: linear-gradient(96deg, #0b6b63 0%, #0d8579 52%, #0d9488 100%);
           -webkit-background-clip: text; background-clip: text;
           -webkit-text-fill-color: transparent; color: transparent;
         }
@@ -2354,7 +2361,7 @@ function HanbitB2BPage() {
           text-decoration: none; border: none; cursor: pointer;
           transition: all 0.3s; font-family: inherit;
         }
-        .cta-primary:hover { background: var(--color-primary-heavy); transform: translateY(-2px); box-shadow: var(--shadow-teal); }
+        .cta-primary:hover { background: var(--color-primary-cta-hover); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
         .cta-secondary {
           display: inline-block; padding: 16px 40px;
           background: #ffffff; color: var(--color-primary-heavy); border: 1.5px solid rgba(13,148,136,0.34);
@@ -2684,7 +2691,7 @@ function HanbitB2BPage() {
           font-size: 16px; font-weight: 700; cursor: pointer;
           transition: all 0.3s; font-family: inherit;
         }
-        .lead-modal-submit:hover { background: var(--color-primary-heavy); transform: translateY(-1px); }
+        .lead-modal-submit:hover { background: var(--color-primary-cta-hover); transform: translateY(-1px); }
         .lead-modal-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
         .lead-success { text-align: center; padding: 48px 36px; }
@@ -2850,7 +2857,7 @@ function HanbitB2BPage() {
                 <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--color-label-normal)', letterSpacing: -0.3, lineHeight: 1.4 }}>{slot.title}</div>
                 <div style={{ fontSize: 14, color: 'var(--color-label-alternative)', marginTop: 6, lineHeight: 1.5 }}>{slot.subtitle}</div>
               </div>
-              <button className="promo-btn" style={{ background: 'var(--color-primary-normal)', color: '#fff', whiteSpace: 'nowrap', flexShrink: 0 }}>
+              <button className="promo-btn" style={{ background: 'var(--color-primary-cta)', color: '#fff', whiteSpace: 'nowrap', flexShrink: 0 }}>
                 {slot.buttonText} →
               </button>
             </div>
@@ -2991,7 +2998,7 @@ function HanbitB2BPage() {
                     </div>
                     <h3 style={{ fontSize: 19, fontWeight: 700, color: 'var(--color-label-normal)', marginBottom: 10, lineHeight: 1.4 }}>{card.title}</h3>
                     <p style={{ fontSize: 14, color: 'var(--color-label-alternative)', lineHeight: 1.7, marginBottom: 24, minHeight: 44 }}>{card.desc}</p>
-                    <button className="promo-btn" style={{ background: 'var(--color-primary-normal)', color: '#fff', width: '100%', justifyContent: 'center' }}>
+                    <button className="promo-btn" style={{ background: 'var(--color-primary-cta)', color: '#fff', width: '100%', justifyContent: 'center' }}>
                       {card.buttonText} →
                     </button>
                   </div>
@@ -3660,7 +3667,7 @@ function HanbitB2BPage() {
                   <span style={{ fontSize: 13, color: "var(--color-label-alternative)" }}>기업교육 총괄 송경석 부장 · 02-2128-8745</span>
                   <span style={{ fontSize: 13, color: "var(--color-label-alternative)" }}>영업 담당 장경환 책임 · 02-2128-8747</span>
                 </div>
-                <button onClick={() => { setFormState("idle"); setFormData({ company: "", name: "", email: "", phone: "", interest: "AI/데이터", headcount: "", timing: "", message: "" }); }} style={{ marginTop: 28, background: "var(--color-primary-normal)", border: "none", borderRadius: "var(--radius-sm)", padding: "12px 32px", fontSize: 15, fontWeight: 700, color: "#fff", cursor: "pointer" }}>
+                <button onClick={() => { setFormState("idle"); setFormData({ company: "", name: "", email: "", phone: "", interest: "AI/데이터", headcount: "", timing: "", message: "" }); }} style={{ marginTop: 28, background: "var(--color-primary-cta)", border: "none", borderRadius: "var(--radius-sm)", padding: "12px 32px", fontSize: 15, fontWeight: 700, color: "#fff", cursor: "pointer" }}>
                   확인
                 </button>
               </div>
@@ -3797,7 +3804,7 @@ function HanbitB2BPage() {
                   {slot.subtitle && <div style={{ fontSize: 13, color: 'var(--color-label-alternative)', marginTop: 4 }}>{slot.subtitle}</div>}
                 </div>
               </div>
-              <button className="promo-btn" style={{ background: 'var(--color-primary-normal)', color: '#fff', whiteSpace: 'nowrap', padding: '12px 28px', fontSize: 14 }}>
+              <button className="promo-btn" style={{ background: 'var(--color-primary-cta)', color: '#fff', whiteSpace: 'nowrap', padding: '12px 28px', fontSize: 14 }}>
                 {slot.buttonText} →
               </button>
             </div>

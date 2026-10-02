@@ -3240,7 +3240,7 @@ function HanbitB2BPage() {
           font-size: 14px; font-weight: 700; padding: 10px 20px; border-radius: var(--radius-sm);
           transition: background .15s; white-space: nowrap;
         }
-        .gnb-cta:hover { background: var(--color-primary-heavy); }
+        .gnb-cta:hover { background: var(--color-primary-cta-hover); }
         @media (max-width: 860px) { .gnb-links { display: none; } }
 
         /* 고정 네비에 제목이 가리지 않도록 */
@@ -3745,7 +3745,9 @@ function HanbitB2BPage() {
         @keyframes floatB { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
         /* gradient keyword */
         .grad-text {
-          background: linear-gradient(96deg, #0b6b63 0%, #0d9488 55%, #14b8a6 100%);
+          /* 끝색이 #14b8a6이면 흰 배경에서 2.49:1 — 큰 글씨 기준(3:1)도 미달이라
+             제목 끝부분이 흐려 보인다. 가장 밝은 쪽을 #0d9488(3.74:1)로 묶는다 */
+          background: linear-gradient(96deg, #0b6b63 0%, #0d8579 52%, #0d9488 100%);
           -webkit-background-clip: text; background-clip: text;
           -webkit-text-fill-color: transparent; color: transparent;
         }
@@ -3848,7 +3850,7 @@ function HanbitB2BPage() {
           text-decoration: none; border: none; cursor: pointer;
           transition: all 0.3s; font-family: inherit;
         }
-        .cta-primary:hover { background: var(--color-primary-heavy); transform: translateY(-2px); box-shadow: var(--shadow-teal); }
+        .cta-primary:hover { background: var(--color-primary-cta-hover); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
         .cta-secondary {
           display: inline-block; padding: 16px 40px;
           background: #ffffff; color: var(--color-primary-heavy); border: 1.5px solid rgba(13,148,136,0.34);
@@ -4178,7 +4180,7 @@ function HanbitB2BPage() {
           font-size: 16px; font-weight: 700; cursor: pointer;
           transition: all 0.3s; font-family: inherit;
         }
-        .lead-modal-submit:hover { background: var(--color-primary-heavy); transform: translateY(-1px); }
+        .lead-modal-submit:hover { background: var(--color-primary-cta-hover); transform: translateY(-1px); }
         .lead-modal-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
         .lead-success { text-align: center; padding: 48px 36px; }
@@ -4442,7 +4444,7 @@ function HanbitB2BPage() {
     }, slot.subtitle)), /*#__PURE__*/React.createElement("button", {
       className: "promo-btn",
       style: {
-        background: 'var(--color-primary-normal)',
+        background: 'var(--color-primary-cta)',
         color: '#fff',
         whiteSpace: 'nowrap',
         flexShrink: 0
@@ -4755,7 +4757,7 @@ function HanbitB2BPage() {
     }, card.desc), /*#__PURE__*/React.createElement("button", {
       className: "promo-btn",
       style: {
-        background: 'var(--color-primary-normal)',
+        background: 'var(--color-primary-cta)',
         color: '#fff',
         width: '100%',
         justifyContent: 'center'
@@ -6850,7 +6852,7 @@ function HanbitB2BPage() {
     },
     style: {
       marginTop: 28,
-      background: "var(--color-primary-normal)",
+      background: "var(--color-primary-cta)",
       border: "none",
       borderRadius: "var(--radius-sm)",
       padding: "12px 32px",
@@ -7207,7 +7209,7 @@ function HanbitB2BPage() {
     }, slot.subtitle))), /*#__PURE__*/React.createElement("button", {
       className: "promo-btn",
       style: {
-        background: 'var(--color-primary-normal)',
+        background: 'var(--color-primary-cta)',
         color: '#fff',
         whiteSpace: 'nowrap',
         padding: '12px 28px',
