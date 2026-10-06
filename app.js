@@ -115,6 +115,9 @@ const PAGE_HEADS = {
   }
 };
 const NAV_ITEMS = [{
+  label: "홈",
+  page: "home"
+}, {
   label: "온라인 교육",
   page: "online"
 }, {
@@ -3210,6 +3213,34 @@ function HanbitB2BPage() {
           max-width: 1200px; margin: 0 auto; padding: 0 20px;
           height: 60px; display: flex; align-items: center; gap: 28px;
         }
+        /* 좁은 화면: 로고·CTA 한 줄 + 메뉴 한 줄.
+           860px 미만에서 메뉴를 통째로 숨기고 있었는데, 그러면 하위 페이지에
+           들어간 모바일 방문자는 돌아갈 길이 로고밖에 없다 (방문자의 93%). */
+        @media (max-width: 860px) {
+          .gnb-inner {
+            flex-direction: column; align-items: stretch; gap: 0;
+            height: auto; padding: 0;
+          }
+          .gnb-top {
+            display: flex; align-items: center; height: 56px; padding: 0 20px;
+          }
+          .gnb-links {
+            margin: 0; gap: 18px; padding: 0 20px 9px;
+            overflow-x: auto; -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+          }
+          .gnb-links::-webkit-scrollbar { display: none; }
+          .gnb-link { font-size: 13.5px; padding: 4px 0; }
+        }
+        @media (min-width: 861px) {
+          /* 넓은 화면에서는 한 줄로 되돌린다. display:contents면 DOM 순서(로고→CTA→메뉴)가
+             그대로 드러나 CTA가 가운데로 끼어들므로 order로 자리를 잡아준다 */
+          .gnb-top { display: contents; }
+          .gnb-brand { order: 0; }
+          .gnb-links { order: 1; }
+          .gnb-cta { order: 2; margin-left: auto; }
+        }
+        @media (max-width: 860px) { :root { --gnb-h: 96px; } }
         .gnb-brand {
           font-size: 16px; font-weight: 800; letter-spacing: -0.4px;
           color: var(--color-label-strong); cursor: pointer; transition: color .25s ease;
@@ -3241,10 +3272,9 @@ function HanbitB2BPage() {
           transition: background .15s; white-space: nowrap;
         }
         .gnb-cta:hover { background: var(--color-primary-cta-hover); }
-        @media (max-width: 860px) { .gnb-links { display: none; } }
 
         /* 고정 네비에 제목이 가리지 않도록 */
-        section[id] { scroll-margin-top: 76px; }
+        section[id] { scroll-margin-top: calc(var(--gnb-h) + 16px); }
 
         /* === 하위 페이지 상단 히어로 ===
            히어로와 같은 시각 언어(오로라·격자·틸)를 쓰되 한 단 낮은 높이로. */
@@ -3314,7 +3344,7 @@ function HanbitB2BPage() {
         }
         @media (min-width: 768px) { .page-head-title { font-size: 40px; } }
         @media (max-width: 680px) {
-          .page-head { padding: 88px 20px 44px; }
+          .page-head { padding: calc(var(--gnb-h) + 26px) 20px 44px; }
           .page-head-title { font-size: 26px; }
           .page-head-desc { font-size: 15.5px; margin-bottom: 22px; }
           .page-head-cta { gap: 10px; }
@@ -3420,7 +3450,7 @@ function HanbitB2BPage() {
         }
         @media (max-width: 680px) {
           /* 상단 고정 헤더(61px) 아래로 */
-          .hero-row { padding: 84px 20px 22px; }
+          .hero-row { padding: calc(var(--gnb-h) + 24px) 20px 22px; }
           .hero-eyebrow { font-size: 11.5px; letter-spacing: 1px; }
           .hero-split { margin-top: 22px; gap: 20px; }
           .hero-desc { font-size: 15px; margin-bottom: 16px; }
@@ -4195,6 +4225,8 @@ function HanbitB2BPage() {
     className: "gnb" + (scrolled ? " scrolled" : "")
   }, /*#__PURE__*/React.createElement("div", {
     className: "gnb-inner"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "gnb-top"
   }, /*#__PURE__*/React.createElement("a", {
     className: "gnb-brand",
     href: "/"
@@ -4202,20 +4234,20 @@ function HanbitB2BPage() {
     style: {
       color: "var(--color-primary-normal)"
     }
-  }, "\uAE30\uC5C5\uAD50\uC721")), /*#__PURE__*/React.createElement("nav", {
+  }, "\uAE30\uC5C5\uAD50\uC721")), /*#__PURE__*/React.createElement("button", {
+    className: "gnb-cta",
+    "data-track": "gnb_consult_click",
+    onClick: () => {
+      if (typeof gtag === 'function') gtag('event', 'gnb_consult_click');
+      openConsult('gnb');
+    }
+  }, "\uBB34\uB8CC \uC0C1\uB2F4 \uC2E0\uCCAD")), /*#__PURE__*/React.createElement("nav", {
     className: "gnb-links"
   }, NAV_ITEMS.map(n => /*#__PURE__*/React.createElement("a", {
     key: n.page,
     className: "gnb-link" + (PAGE === n.page ? " on" : ""),
     href: PAGES[n.page].path
-  }, n.label))), /*#__PURE__*/React.createElement("button", {
-    className: "gnb-cta",
-    "data-track": "gnb_consult_click",
-    onClick: () => {
-      if (typeof gtag === 'function') gtag('event', 'gnb_consult_click');
-      scrollTo("문의하기");
-    }
-  }, "\uBB34\uB8CC \uC0C1\uB2F4 \uC2E0\uCCAD"))), PAGE !== 'home' && PAGE_HEADS[PAGE] && (() => {
+  }, n.label))))), PAGE !== 'home' && PAGE_HEADS[PAGE] && (() => {
     const ph = PAGE_HEADS[PAGE];
     const Visual = HERO_VISUALS[ph.visual];
     return /*#__PURE__*/React.createElement("section", {
