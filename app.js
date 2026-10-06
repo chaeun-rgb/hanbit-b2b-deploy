@@ -3136,6 +3136,17 @@ function HanbitB2BPage() {
     }
   };
 
+  // 헤더: 조금 내려가면 불투명해지고, 좁은 화면에서는 메뉴 줄을 접어 읽을 공간을 돌려준다.
+  // scrolled 상태가 선언만 돼 있고 켜지는 곳이 없어 그동안 작동하지 않았다.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 120);
+    onScroll();
+    window.addEventListener('scroll', onScroll, {
+      passive: true
+    });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   // 다른 페이지에서 #앵커를 달고 들어온 경우 — 마운트 후에 스크롤한다
   useEffect(() => {
     if (!window.location.hash) return;
@@ -3228,9 +3239,19 @@ function HanbitB2BPage() {
             margin: 0; gap: 18px; padding: 0 20px 9px;
             overflow-x: auto; -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
+            max-height: 40px; opacity: 1;
+            transition: max-height .24s ease, opacity .16s ease, padding .24s ease;
           }
           .gnb-links::-webkit-scrollbar { display: none; }
           .gnb-link { font-size: 13.5px; padding: 4px 0; }
+          /* 읽기 시작하면 접힌다 — 96px 고정 헤더는 812px 화면의 12%다.
+             맨 위로 올리면 다시 나온다 */
+          .gnb.scrolled .gnb-links {
+            /* 플렉스 아이템은 min-height가 auto라 max-height:0만으로는 안 접힌다 */
+            max-height: 0; min-height: 0; flex: none;
+            opacity: 0; padding-top: 0; padding-bottom: 0;
+            overflow: hidden; pointer-events: none;
+          }
         }
         @media (min-width: 861px) {
           /* 넓은 화면에서는 한 줄로 되돌린다. display:contents면 DOM 순서(로고→CTA→메뉴)가
@@ -3240,7 +3261,7 @@ function HanbitB2BPage() {
           .gnb-links { order: 1; }
           .gnb-cta { order: 2; margin-left: auto; }
         }
-        @media (max-width: 860px) { :root { --gnb-h: 96px; } }
+        @media (max-width: 860px) { :root { --gnb-h: 96px; --gnb-sticky: 56px; } }
         .gnb-brand {
           font-size: 16px; font-weight: 800; letter-spacing: -0.4px;
           color: var(--color-label-strong); cursor: pointer; transition: color .25s ease;
@@ -3274,7 +3295,7 @@ function HanbitB2BPage() {
         .gnb-cta:hover { background: var(--color-primary-cta-hover); }
 
         /* 고정 네비에 제목이 가리지 않도록 */
-        section[id] { scroll-margin-top: calc(var(--gnb-h) + 16px); }
+        section[id] { scroll-margin-top: calc(var(--gnb-sticky) + 16px); }
 
         /* === 하위 페이지 상단 히어로 ===
            히어로와 같은 시각 언어(오로라·격자·틸)를 쓰되 한 단 낮은 높이로. */
@@ -3438,7 +3459,7 @@ function HanbitB2BPage() {
         @media (min-width: 992px) {
           .hero-split { grid-template-columns: 1.15fr .85fr; gap: clamp(40px, 4vw, 56px); align-items: end; }
         }
-        @media (prefers-reduced-motion: reduce) { .hero-track { transition: none; } }
+        @media (prefers-reduced-motion: reduce) { .hero-track, .gnb-links { transition: none; } }
         @media (max-width: 991px) {
           /* 모바일에서도 비주얼을 보여준다 — 방문자의 93%가 여기에 있다.
              다만 첫 화면은 문구와 CTA가 차지해야 하므로 비주얼을 CTA 뒤로 보낸다. */
