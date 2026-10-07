@@ -249,7 +249,12 @@
   }
 
   html, body { margin: 0; padding: 0; }
-  body { font-family: 'Pretendard', 'Noto Sans KR', sans-serif; background: var(--color-bg-normal); }
+  body {
+    font-family: 'Pretendard', 'Noto Sans KR', sans-serif; background: var(--color-bg-normal);
+    /* 한글은 어절 단위로 끊는다. 제목에만 걸어둬서 본문이 '설계 / 할'처럼 잘렸다.
+       긴 영문·URL은 break-word로 넘치지 않게 받쳐준다 */
+    word-break: keep-all; overflow-wrap: break-word;
+  }
   #root { min-height: 100vh; }
 
   /* === 크롤러용 정적 본문 ===
