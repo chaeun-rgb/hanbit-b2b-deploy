@@ -5,6 +5,10 @@
 
 var PROPERTY_ID = '327715815'; // www.hanbit.co.kr - GA4
 
+// 누적(전체 기간) 조회 시작일. b2b 페이지에 GA4 태그를 붙인 날이다.
+// 이보다 앞선 데이터는 아예 존재하지 않는다.
+var TAG_START = '2025-08-18';
+
 // 2026-08-21 이전 download_click은 짧은 trackLabel로 수집됨.
 // 제출 이벤트의 정식 자료명과 병합하기 위한 별칭 맵.
 var NAME_ALIAS = {
@@ -23,6 +27,7 @@ function doGet() {
     var yesterday = getDateRange('yesterday');
     var last7 = getDateRange('last7');
     var last30 = getDateRange('last30');
+    var all = getDateRange('all');
 
     var result = {
       updated: new Date().toISOString(),
@@ -31,26 +36,37 @@ function doGet() {
         '어제': fetchGA4(yesterday.start, yesterday.end),
         '최근 7일': fetchGA4(last7.start, last7.end),
         '최근 30일': fetchGA4(last30.start, last30.end),
+        '누적': fetchGA4(all.start, all.end),
       },
       downloads: {
         '오늘': fetchDownloadDetail(today.start, today.end),
         '어제': fetchDownloadDetail(yesterday.start, yesterday.end),
         '최근 7일': fetchDownloadDetail(last7.start, last7.end),
         '최근 30일': fetchDownloadDetail(last30.start, last30.end),
+        '누적': fetchDownloadDetail(all.start, all.end),
       },
       traffic: {
         '오늘': fetchTrafficSources(today.start, today.end),
         '어제': fetchTrafficSources(yesterday.start, yesterday.end),
         '최근 7일': fetchTrafficSources(last7.start, last7.end),
         '최근 30일': fetchTrafficSources(last30.start, last30.end),
+        '누적': fetchTrafficSources(all.start, all.end),
       },
       devices: {
         '오늘': fetchDevices(today.start, today.end),
         '어제': fetchDevices(yesterday.start, yesterday.end),
         '최근 7일': fetchDevices(last7.start, last7.end),
         '최근 30일': fetchDevices(last30.start, last30.end),
+        '누적': fetchDevices(all.start, all.end),
       },
-      daily: fetchDaily()
+      pages: {
+        '오늘': fetchPages(today.start, today.end),
+        '어제': fetchPages(yesterday.start, yesterday.end),
+        '최근 7일': fetchPages(last7.start, last7.end),
+        '최근 30일': fetchPages(last30.start, last30.end),
+        '누적': fetchPages(all.start, all.end),
+      },
+      daily: fetchDailyMerged()
     };
 
     return ContentService
@@ -81,7 +97,7 @@ function fetchGA4(startDate, endDate) {
       }
     },
     orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
-    limit: 20
+    limit: 60
   };
 
   var url = 'https://analyticsdata.googleapis.com/v1beta/properties/'
@@ -178,6 +194,7 @@ function getDateRange(period) {
     case 'yesterday': return { start: 'yesterday', end: 'yesterday' };
     case 'last7':     return { start: '6daysAgo',  end: 'today' };
     case 'last30':    return { start: '29daysAgo', end: 'today' };
+    case 'all':       return { start: TAG_START,   end: 'today' };
   }
 }
 
@@ -257,7 +274,7 @@ function fetchDownloadDetail(startDate, endDate) {
       }
     },
     orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
-    limit: 20
+    limit: 60
   };
 
   // 폼 제출 (resource_name 파라미터)
@@ -274,7 +291,7 @@ function fetchDownloadDetail(startDate, endDate) {
       }
     },
     orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
-    limit: 20
+    limit: 60
   };
 
   var url = 'https://analyticsdata.googleapis.com/v1beta/properties/' + PROPERTY_ID + ':runReport';
@@ -311,4 +328,101 @@ function fetchDownloadDetail(startDate, endDate) {
   }).sort(function(a, b) { return (b.clicks + b.submits) - (a.clicks + a.submits); });
 
   return rows;
+}
+
+
+/* ================================================
+   2026-10 추가분
+   - 페이지별 지표 (사이트를 6페이지로 쪼갠 뒤 어느 페이지가 읽히는지 보려고)
+   - 일별 전환 (광고 집행일과 다운로드·상담의 관계를 보려고)
+   ================================================ */
+
+function runReport(body) {
+  var url = 'https://analyticsdata.googleapis.com/v1beta/properties/' + PROPERTY_ID + ':runReport';
+  var res = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    payload: JSON.stringify(body),
+    muteHttpExceptions: true
+  });
+  return JSON.parse(res.getContentText());
+}
+
+// /online 과 /online.html 이 따로 집계되므로 하나로 합친다
+function normPath(p) {
+  if (!p) return '/';
+  var s = String(p).split('?')[0].split('#')[0].replace(/\.html$/, '');
+  if (s.length > 1) s = s.replace(/\/+$/, '');
+  return s || '/';
+}
+
+function fetchPages(startDate, endDate) {
+  var json = runReport({
+    dateRanges: [{ startDate: startDate, endDate: endDate }],
+    dimensions: [{ name: 'pagePath' }],
+    metrics: [
+      { name: 'screenPageViews' },
+      { name: 'activeUsers' },
+      { name: 'userEngagementDuration' }
+    ],
+    dimensionFilter: {
+      filter: { fieldName: 'hostName', stringFilter: { matchType: 'CONTAINS', value: 'b2b.hanbit.co.kr' } }
+    },
+    orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
+    limit: 50
+  });
+  if (!json.rows) return [];
+
+  var acc = {};
+  json.rows.forEach(function (r) {
+    var path = normPath(r.dimensionValues[0].value);
+    if (!acc[path]) acc[path] = { path: path, views: 0, users: 0, dur: 0 };
+    acc[path].views += parseInt(r.metricValues[0].value) || 0;
+    acc[path].users += parseInt(r.metricValues[1].value) || 0;
+    acc[path].dur   += parseFloat(r.metricValues[2].value) || 0;
+  });
+
+  return Object.keys(acc).map(function (k) {
+    var a = acc[k];
+    return { path: a.path, views: a.views, users: a.users, avgTime: a.users > 0 ? Math.round(a.dur / a.users) : 0 };
+  }).sort(function (x, y) { return y.views - x.views; }).slice(0, 12);
+}
+
+var CONV_EVENTS = ['download_click', 'download_submit', 'consult_modal_open', 'consult_submit'];
+
+function fetchDailyMerged() {
+  var base = fetchDaily();
+  var json = runReport({
+    dateRanges: [{ startDate: '28daysAgo', endDate: 'today' }],
+    dimensions: [{ name: 'date' }, { name: 'eventName' }],
+    metrics: [{ name: 'eventCount' }],
+    dimensionFilter: {
+      andGroup: {
+        expressions: [
+          { filter: { fieldName: 'hostName', stringFilter: { matchType: 'CONTAINS', value: 'b2b.hanbit.co.kr' } } },
+          { filter: { fieldName: 'eventName', inListFilter: { values: CONV_EVENTS } } }
+        ]
+      }
+    },
+    limit: 500
+  });
+
+  var map = {};
+  (json.rows || []).forEach(function (r) {
+    var raw = r.dimensionValues[0].value;
+    var label = raw.slice(4, 6) + '월 ' + raw.slice(6, 8) + '일';
+    var ev = r.dimensionValues[1].value;
+    if (!map[label]) map[label] = {};
+    map[label][ev] = (map[label][ev] || 0) + (parseInt(r.metricValues[0].value) || 0);
+  });
+
+  return base.map(function (d) {
+    var x = map[d.date] || {};
+    d.dlClick  = x['download_click'] || 0;
+    d.dlSubmit = x['download_submit'] || 0;
+    d.csOpen   = x['consult_modal_open'] || 0;
+    d.csSubmit = x['consult_submit'] || 0;
+    return d;
+  });
 }

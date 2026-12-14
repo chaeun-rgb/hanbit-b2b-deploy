@@ -317,7 +317,23 @@ const OFFLINE_REFS = [
 }];
 
 /* === 과정 소개서 9종 (Drive PDF) === */
-const BROCHURES = [{
+const BROCHURES = [
+// 신규 2개를 앞에 둔다. 번호는 화면에 안 보이고 GA4 추적 ID(brochure-NN)로만 쓴다.
+{
+  no: "10",
+  name: "노코드로 직접 만드는 AI 에이전트",
+  author: "김정민",
+  cat: "AI 에이전트",
+  set: 3,
+  freePass: true
+}, {
+  no: "11",
+  name: "클로드가 다 해줌",
+  author: "임정",
+  cat: "AI 활용",
+  set: 3,
+  freePass: true
+}, {
   no: "01",
   name: "Meta 현직자에게 배우는 Claude Code로 생산성 10배 만들기",
   author: "조선미",
@@ -2793,7 +2809,8 @@ function LeadCaptureModal({
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [agreed, setAgreed] = useState(false);
-  const canSubmit = lead.company && lead.name && lead.email && agreed;
+  // 직무는 필수. HRD 담당자인지 현업인지에 따라 후속 제안이 완전히 달라진다.
+  const canSubmit = lead.company && lead.name && lead.email && lead.role && agreed;
   const handleSubmit = () => {
     if (!canSubmit) return;
     setSubmitting(true);
@@ -2922,12 +2939,7 @@ function LeadCaptureModal({
       display: 'block',
       marginBottom: 6
     }
-  }, "\uC9C1\uBB34 ", /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontWeight: 400,
-      color: 'var(--color-label-assistive)'
-    }
-  }, "(\uC120\uD0DD)")), /*#__PURE__*/React.createElement("select", {
+  }, "\uC9C1\uBB34 *"), /*#__PURE__*/React.createElement("select", {
     className: "lead-modal-input",
     value: lead.role,
     onChange: e => setLead({
@@ -2936,13 +2948,13 @@ function LeadCaptureModal({
     })
   }, /*#__PURE__*/React.createElement("option", {
     value: ""
-  }, "\uC120\uD0DD\uD558\uC9C0 \uC54A\uC74C"), JOB_ROLES.map(r => /*#__PURE__*/React.createElement("option", {
+  }, "\uC120\uD0DD\uD574\uC8FC\uC138\uC694"), JOB_ROLES.map(r => /*#__PURE__*/React.createElement("option", {
     key: r,
     value: r
   }, r))))), /*#__PURE__*/React.createElement(ConsentBox, {
     checked: agreed,
     onChange: setAgreed,
-    items: "\uD68C\uC0AC\uBA85, \uB2F4\uB2F9\uC790\uBA85, \uC774\uBA54\uC77C, \uC9C1\uBB34(\uC120\uD0DD)",
+    items: "\uD68C\uC0AC\uBA85, \uB2F4\uB2F9\uC790\uBA85, \uC774\uBA54\uC77C, \uC9C1\uBB34",
     purpose: "\uC2E0\uCCAD \uC790\uB8CC \uBC1C\uC1A1 \uBC0F \uAE30\uC5C5\uAD50\uC721 \uC0C1\uB2F4 \uC548\uB0B4"
   }), /*#__PURE__*/React.createElement("button", {
     className: "lead-modal-submit",
@@ -3023,14 +3035,16 @@ function HanbitB2BPage() {
   }, []);
 
   // 과정 소개서 클릭 — 기존 리드 캡처 모달 재사용 (download_click/submit 쌍 유지)
-  const openBrochure = b => {
-    if (typeof gtag === 'function') gtag('event', 'download_click', {
+  const openBrochure = (b, auto) => {
+    // auto: 광고·배너 링크로 들어와 신청창이 저절로 열린 경우 — 사람이 누른 download_click과 섞이지 않게 이벤트 이름을 분리한다
+    if (typeof gtag === 'function') gtag('event', auto ? 'download_auto_open' : 'download_click', {
       resource: b.name
     });
     setModalConfig({
       slotId: 'brochure-' + b.no,
       resourceName: b.name,
-      resourceDesc: b.author + ' 강사 · ' + b.cat + ' — 커리큘럼 · 대상 · 운영 방식이 담긴 과정 소개서(PDF)'
+      // 10·11은 온라인 + 오프라인 1일/2일 3종이 한 번에 나간다
+      resourceDesc: b.author + ' 강사 · ' + b.cat + ' — ' + (b.set ? '온라인과 오프라인(1일·2일) 소개서 ' + b.set + '종을 한 번에 보내드립니다' : '커리큘럼 · 대상 · 운영 방식이 담긴 과정 소개서(PDF)')
     });
   };
 
@@ -3148,12 +3162,22 @@ function HanbitB2BPage() {
   }, []);
 
   // 다른 페이지에서 #앵커를 달고 들어온 경우 — 마운트 후에 스크롤한다
+  // 링크드인 광고처럼 #앵커를 붙일 수 없는 링크는 utm_campaign=dify_brochure_event(또는 ?go=brochure)로 과정 소개서 구간까지 내려 준다
   useEffect(() => {
-    if (!window.location.hash) return;
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({
-      behavior: 'smooth'
-    }), 260);
+    let id = window.location.hash ? decodeURIComponent(window.location.hash.slice(1)) : '';
+    // ?brochure=10 이면 그 소개서 신청창을 바로 연다. utm_campaign=dify_brochure_event(링크드인 광고·강의 상세 배너)는 10번(노코드로 직접 만드는 AI 에이전트)
+    const q = new URLSearchParams(window.location.search);
+    let openNo = q.get('brochure') || (q.get('utm_campaign') === 'dify_brochure_event' ? '10' : '');
+    const target = openNo ? BROCHURES.find(x => x.no === openNo) : null;
+    if (!id && (target || q.get('go') === 'brochure')) id = '과정소개서';
+    if (!id) return;
+    const t = setTimeout(() => {
+      // 신청창이 열리면 본문 스크롤이 잠기고(html에 smooth가 걸려 있어 'auto'는 애니메이션으로 처리됨), 창을 열 때는 'instant'로 먼저 이동해 둔다(닫으면 소개서 목록이 그 자리에 있다)
+      document.getElementById(id)?.scrollIntoView({
+        behavior: target ? 'instant' : 'smooth'
+      });
+      if (target) openBrochure(target, true);
+    }, 260);
     return () => clearTimeout(t);
   }, []);
   const [contactError, setContactError] = useState("");
@@ -3263,11 +3287,16 @@ function HanbitB2BPage() {
         }
         @media (max-width: 860px) { :root { --gnb-h: 96px; --gnb-sticky: 56px; } }
         .gnb-brand {
+          display: inline-flex; align-items: center; gap: 7px;
           font-size: 16px; font-weight: 800; letter-spacing: -0.4px;
           color: var(--color-label-strong); cursor: pointer; transition: color .25s ease;
           background: none; border: none; font-family: inherit; flex-shrink: 0;
           text-decoration: none;
         }
+        /* 상용(www.hanbit.co.kr)이 쓰는 벡터 로고 그대로.
+           박스(74×33)에 원형 마크까지 들어 있어 글자는 박스 높이보다 작게 보인다 */
+        .gnb-logo { height: 27px; width: auto; display: block; }
+        @media (max-width: 400px) { .gnb-logo { height: 24px; } }
         .gnb.scrolled .gnb-brand { color: var(--color-label-strong); }
         .gnb-links { display: flex; gap: 26px; margin-left: 4px; }
         .gnb-link {
@@ -3506,8 +3535,28 @@ function HanbitB2BPage() {
         }
         .bridge-skip:hover { color: var(--color-label-neutral); }
 
+        .bro-note {
+          max-width: var(--measure); margin: -18px 0 26px;
+          font-size: 14px; line-height: 1.75; color: var(--color-label-neutral);
+        }
+        .bro-note strong { color: var(--color-label-strong); font-weight: 700; }
+
+        /* 무료 수강권 띠지 — 카드 상단을 가로로 채운다.
+           헤더 줄에 배지로 넣었더니 번호와 붙어 보이고 눈에 안 띄었다.
+           카드 padding(24px 22px)만큼 음수 마진으로 끌어내 가장자리까지 채운다. */
+        .bro-card { overflow: hidden; }
+        .bro-ribbon {
+          margin: -24px -22px 18px; padding: 9px 22px;
+          background: var(--color-primary-normal); color: #fff;
+          font-size: 11.5px; font-weight: 800; letter-spacing: -0.2px;
+          display: flex; align-items: center; gap: 6px;
+        }
+
         /* === 과정 소개서 — 9개 그대로, 모바일에서만 행으로 눕힌다 === */
         @media (max-width: 680px) {
+          .bro-ribbon {
+            grid-column: 1 / -1; margin: -14px -16px 10px; padding: 7px 16px; font-size: 11px;
+          }
           .bro-card {
             display: grid !important; grid-template-columns: 1fr auto;
             align-items: center; column-gap: 12px;
@@ -4040,14 +4089,25 @@ function HanbitB2BPage() {
         }
 
         /* === COMPARISON === */
+        /* 모바일: 항목명이 한 줄을 다 쓰는 머리글이 되고 그 아래 기존/한빛+가 나란히 선다.
+           셀 3개를 그냥 세로로 쌓으면 어느 쪽 얘기인지 알 수 없고 표가 두 배로 길어진다 */
         .compare-row {
-          display: grid; grid-template-columns: 1fr; gap: 0;
+          display: grid; grid-template-columns: 1fr 1fr; gap: 0;
           border-bottom: 1px solid var(--color-line-alternative); padding: 0;
         }
+        .compare-row > .compare-cell:first-child { grid-column: 1 / -1; }
+        .compare-head > .compare-cell:first-child { display: none; }
         @media (min-width: 768px) {
           .compare-row { grid-template-columns: 160px 1fr 1fr; }
+          .compare-row > .compare-cell:first-child { grid-column: auto; }
+          .compare-head > .compare-cell:first-child { display: block; }
         }
         .compare-cell { padding: 18px 20px; font-size: 14px; line-height: 1.6; }
+        @media (max-width: 767px) {
+          .compare-cell { padding: 12px 16px; font-size: 13.5px; }
+          .compare-row > .compare-cell:first-child { padding-bottom: 4px; }
+          .compare-row > .compare-cell:last-child { border-left: 1px solid var(--color-line-alternative); }
+        }
 
         /* === AUTHOR === */
         .author-track-wrap { overflow: hidden; position: relative; }
@@ -4250,12 +4310,16 @@ function HanbitB2BPage() {
     className: "gnb-top"
   }, /*#__PURE__*/React.createElement("a", {
     className: "gnb-brand",
-    href: "/"
-  }, "\uD55C\uBE5B+ ", /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "var(--color-primary-normal)"
-    }
-  }, "\uAE30\uC5C5\uAD50\uC721")), /*#__PURE__*/React.createElement("button", {
+    href: "https://www.hanbit.co.kr",
+    "aria-label": "\uD55C\uBE5B+ \uD648\uC73C\uB85C \uC774\uB3D9"
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "gnb-logo",
+    src: "/logos/hanbit-plus.svg",
+    alt: "\uD55C\uBE5B+",
+    width: "61",
+    height: "27",
+    decoding: "async"
+  })), /*#__PURE__*/React.createElement("button", {
     className: "gnb-cta",
     "data-track": "gnb_consult_click",
     onClick: () => {
@@ -5036,17 +5100,18 @@ function HanbitB2BPage() {
       maxWidth: 1200,
       margin: "0 auto"
     }
-  }, /*#__PURE__*/React.createElement(Toggle, {
+  }, /*#__PURE__*/React.createElement(SecHead, {
+    eyebrow: "Why \uD55C\uBE5B+",
     title: "\uAE30\uC874 \uAE30\uC5C5\uAD50\uC721 vs \uD55C\uBE5B+",
-    summary: "\uAC19\uC740 \uAD50\uC721\uBE44, \uB2E4\uB978 \uACB0\uACFC"
-  }, /*#__PURE__*/React.createElement("div", {
+    sub: "\uAC19\uC740 \uAD50\uC721\uBE44, \uB2E4\uB978 \uACB0\uACFC"
+  }), /*#__PURE__*/React.createElement("div", {
     style: {
       borderRadius: "var(--radius-lg)",
       overflow: "hidden",
       border: "1px solid var(--color-line-normal)"
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "compare-row",
+    className: "compare-row compare-head",
     style: {
       background: "var(--color-fill-normal)",
       borderBottom: "none"
@@ -5108,7 +5173,7 @@ function HanbitB2BPage() {
     style: {
       marginRight: 8
     }
-  }, "\u2713"), c.hanbit)))))))), /*#__PURE__*/React.createElement(PageOnly, {
+  }, "\u2713"), c.hanbit))))))), /*#__PURE__*/React.createElement(PageOnly, {
     on: 'home'
   }, /*#__PURE__*/React.createElement("section", {
     className: "mid-cta"
@@ -6370,7 +6435,9 @@ function HanbitB2BPage() {
     eyebrow: "Course brochure",
     title: "\uACFC\uC815 \uC18C\uAC1C\uC11C \uB0B4\uB824\uBC1B\uAE30",
     sub: "\uCEE4\uB9AC\uD058\uB7FC \xB7 \uB300\uC0C1 \xB7 \uC6B4\uC601 \uBC29\uC2DD\uC774 \uC815\uB9AC\uB41C \uC18C\uAC1C\uC11C\uC785\uB2C8\uB2E4. \uC0AC\uB0B4 \uAC80\uD1A0\uB098 \uD488\uC758\uC5D0 \uADF8\uB300\uB85C \uD65C\uC6A9\uD558\uC2E4 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
-  }), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("p", {
+    className: "bro-note"
+  }, "\uD604\uC7A5 \uAD50\uC721\uC744 \uC815\uD558\uC2DC\uAE30 \uC804\uC5D0, \uB2F4\uB2F9\uC790\uBD84\uC774 ", /*#__PURE__*/React.createElement("strong", null, "\uBA3C\uC800 \uC774\uB7EC\uB2DD\uC73C\uB85C \uB4E4\uC5B4 \uBCF4\uACE0"), " \uC9C1\uC6D0\uBD84\uB4E4\uAED8 \uB9DE\uB294 \uC218\uC900\uC778\uC9C0 \uD310\uB2E8\uD558\uC2E4 \uC218 \uC788\uB3C4\uB85D ", /*#__PURE__*/React.createElement("strong", null, "\uC218\uAC15 \uCFE0\uD3F0\uC744 \uD568\uAED8 \uBCF4\uB0B4\uB4DC\uB9BD\uB2C8\uB2E4.")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
@@ -6399,11 +6466,12 @@ function HanbitB2BPage() {
       e.currentTarget.style.borderColor = "var(--color-line-alternative)";
       e.currentTarget.style.transform = "none";
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, b.freePass && /*#__PURE__*/React.createElement("div", {
+    className: "bro-ribbon"
+  }, "\uD83C\uDF9F \uBB34\uB8CC \uC218\uAC15\uAD8C \uC99D\uC815 \xB7 \uC774\uB7EC\uB2DD \uBA3C\uC800 \uB4E4\uC5B4\uBCF4\uC138\uC694"), /*#__PURE__*/React.createElement("div", {
     className: "bro-head",
     style: {
       display: "flex",
-      justifyContent: "space-between",
       alignItems: "center",
       marginBottom: 14
     }
@@ -6416,13 +6484,7 @@ function HanbitB2BPage() {
       padding: "4px 10px",
       borderRadius: "var(--radius-xs)"
     }
-  }, b.cat), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 12,
-      color: "var(--color-label-assistive)",
-      fontWeight: 700
-    }
-  }, b.no)), /*#__PURE__*/React.createElement("div", {
+  }, b.cat)), /*#__PURE__*/React.createElement("div", {
     className: "bro-title",
     style: {
       fontSize: 15.5,

@@ -25,7 +25,7 @@ export const PAGES = [
     <li>IT인프라 · 보안</li><li>AX전략 · 경영</li>
   </ul>
   <h2>무료 자료</h2>
-  <p>IT 프로젝트관리 AI 프롬프트 모음집, 인과추론 가이드, 교육 과정 소개서를 신청하면 이메일로 보내드립니다.</p>`,
+  <p>IT 프로젝트관리 AI 프롬프트 모음집, Meta 현직자에게 배우는 Claude Code 무료 이북, 교육 과정 소개서를 신청하면 이메일로 보내드립니다.</p>`,
   },
   {
     key: 'online', out: 'online.html', url: '/online',
